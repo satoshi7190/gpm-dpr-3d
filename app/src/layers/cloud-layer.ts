@@ -1,5 +1,19 @@
 import type { ErrorEvent, Map } from 'maplibre-gl'
-import { fadeInLayer, fadeOutAndRemove, removeIfFading } from './layer-fade'
+import { fadeInLayer, fadeOutAndRemove } from './layer-fade'
+
+/** 次の事例の雲が読み終わらなくても、前の雲を消すまでの時間 */
+const CLOUD_WAIT_MS = 8000
+const CLOUD_CHECK_MS = 100
+
+// 前の事例の雲を消す処理。次の雲のタイルがそろうまで取っておき、雲のない時間を作らない
+const outgoing = new Set<() => void>()
+let layerCount = 0
+
+/** 残してある前の事例の雲を消す。次の事例に雲がないときは、呼び出し側からすぐに呼ぶ */
+export function removeOutgoingClouds() {
+    for (const remove of outgoing) remove()
+    outgoing.clear()
+}
 
 interface CloudFrame {
     id: string
@@ -56,12 +70,11 @@ export function createCloudLayer(
             : best,
     )
     // 時刻は選ばせず、DPRの観測時刻に最も近い1コマだけを表示する。ほかのコマは配信データに残す。
-    const id = `cloud-${initial.id}`
+    // 前の雲を残したまま同じコマを作り直すこともあるので、番号を付けて重ならないようにする
+    const id = `cloud-${initial.id}-${++layerCount}`
     const ids = [id]
     document.querySelector('#cloud-time')!.textContent =
         `${initial.time.slice(0, 10)} ${initial.time.slice(11, 16)} UTC`
-    // 同じコマの層が前の切り替えでフェードアウト中なら、先に取り除く
-    removeIfFading(map, id)
     const archiveUrl = new URL(initial.archive, baseUrl)
     if (initial.revision) archiveUrl.searchParams.set('v', initial.revision)
     map.addSource(id, {
@@ -91,7 +104,19 @@ export function createCloudLayer(
         },
         beforeId,
     )
-    fadeInLayer(map, id, 'raster-opacity', 0.6)
+    // 前の雲が残っていれば、今の画面のタイルがそろってから入れ替える
+    const addedAt = performance.now()
+    let check: ReturnType<typeof setTimeout> | undefined
+    const swapWhenLoaded = () => {
+        const waited = performance.now() - addedAt
+        if (outgoing.size && !map.isSourceLoaded(id) && waited < CLOUD_WAIT_MS) {
+            check = setTimeout(swapWhenLoaded, CLOUD_CHECK_MS)
+            return
+        }
+        fadeInLayer(map, id, 'raster-opacity', 0.6)
+        removeOutgoingClouds()
+    }
+    swapWhenLoaded()
     toggle.disabled = false
     const updateVisibility = () => {
         error.textContent = ''
@@ -111,8 +136,9 @@ export function createCloudLayer(
         'abort',
         () => {
             map.off('error', onError)
-            // 事例の切り替えでは、次の事例の層と重ねながらフェードアウトさせる
-            for (const id of ids) fadeOutAndRemove(map, id, 'raster-opacity', toggle.checked)
+            clearTimeout(check)
+            // 事例の切り替えでは、次の事例の雲がそろってから、重ねながらフェードアウトさせる
+            outgoing.add(() => fadeOutAndRemove(map, id, 'raster-opacity', toggle.checked))
         },
         { once: true },
     )

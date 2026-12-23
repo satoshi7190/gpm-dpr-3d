@@ -29,7 +29,7 @@ import { bindProjectionControls } from './controls/projection-controls'
 import { bindBaseMapToggles } from './controls/base-map-toggles'
 import { createGsmapLayer, loadGsmapManifest } from './layers/gsmap-layer'
 import { registerMapProtocols } from './layers/map-protocols'
-import { createCloudLayer, loadCloudManifest } from './layers/cloud-layer'
+import { createCloudLayer, loadCloudManifest, removeOutgoingClouds } from './layers/cloud-layer'
 import { prepareCameraIntro } from './controls/camera-intro'
 import {
     isCategoryVariable,
@@ -698,6 +698,7 @@ async function initializeMap() {
                 weatherController.signal,
                 observationScenes[scene].cloudTime,
             )
+        else removeOutgoingClouds()
         if (gsmapData)
             gsmap = createGsmapLayer(
                 map!,
