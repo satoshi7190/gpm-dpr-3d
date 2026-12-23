@@ -15,8 +15,6 @@ Vite・TypeScript・MapLibre GL JS・Three.js・Tailwind CSSで作っていま�
 | 冬の嵐・アメリカ北東部 | `blizzard-20160123`  |
 | 筋状の雪雲・日本海     | `japansea-20141202`  |
 
-表示の種類は `?variable=` で指定できます。`precipRate` が降水強度、`precipType` が降水タイプ、`phase` が雨と雪です。画面のタブにはありませんが、`zFactorFinal` を指定するとレーダ反射強度を表示します。
-
 ## 開発
 
 ```sh

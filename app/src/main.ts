@@ -83,10 +83,15 @@ async function loadSceneCloud(scene: ObservationScene, signal: AbortSignal) {
 
 const status = document.querySelector<HTMLParagraphElement>('#status')!
 const controller = new AbortController()
-// 以前のURLに残っている視点の指定は、もう使わないので消す
-if (location.hash) history.replaceState(history.state, '', location.pathname + location.search)
-let variable = parseDprVariable(new URL(location.href).searchParams.get('variable'))
-let scene = parseObservationScene(new URL(location.href).searchParams.get('scene'))
+// URLに持たせるのは観測事例だけ。以前のURLに残っている視点と表示の種類の指定は消す
+const pageUrl = new URL(location.href)
+if (pageUrl.hash || pageUrl.searchParams.has('variable')) {
+    pageUrl.hash = ''
+    pageUrl.searchParams.delete('variable')
+    history.replaceState(history.state, '', pageUrl)
+}
+let variable = parseDprVariable(null)
+let scene = parseObservationScene(pageUrl.searchParams.get('scene'))
 const sceneControl = document.querySelector<SceneBands>('#observation-scene')!
 for (const [id, item] of Object.entries(observationScenes)) {
     const option = new Option(item.label, id)
@@ -930,9 +935,6 @@ async function initializeMap() {
                 }
                 controls.setManifest(controlManifest({ manifest: shownManifest }))
                 updateVariableNotes()
-                const url = new URL(location.href)
-                url.searchParams.set('variable', variable)
-                history.replaceState(history.state, '', url)
                 document.querySelector('#dpr-switch-status')!.textContent = ''
                 return
             }
@@ -954,9 +956,6 @@ async function initializeMap() {
                 shownManifest = next.manifest
                 controls.setManifest(controlManifest(next))
                 updateVariableNotes()
-                const url = new URL(location.href)
-                url.searchParams.set('variable', variable)
-                history.replaceState(history.state, '', url)
                 message.textContent = ''
             } catch (error) {
                 if (!disposed) {
