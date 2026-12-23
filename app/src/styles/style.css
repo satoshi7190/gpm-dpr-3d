@@ -173,7 +173,7 @@ html[data-layout='mobile'] :is(#layer-toggle, #layer-panel) {
     backdrop-filter: none;
 }
 html[data-layout='mobile'] #layer-toggle {
-    background: #101c2bb3;
+    background-color: #101c2bb3;
 }
 html[data-layout='mobile'] #layer-panel {
     max-width: calc(100vw - 24px);
