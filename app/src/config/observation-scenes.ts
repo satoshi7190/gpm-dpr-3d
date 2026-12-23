@@ -150,7 +150,7 @@ export type ObservationScene = keyof typeof scenes
 export const observationScenes: Record<ObservationScene, ObservationSceneConfig> = scenes
 
 /** スマホ版では画面が狭く降水の一部しか入らないので、PC版よりこのズームの分だけ引いて見せる */
-const MOBILE_ZOOM_OUT = 1.5
+const MOBILE_ZOOM_OUT = 1
 // スマホ版の配置に切り替わる幅。mobile-layout.ts と同じ。
 // このファイルはWorkerからも読み、そこには matchMedia が無いので、読み込んだだけでは調べない
 const MOBILE_QUERY = '(max-width: 639px)'
