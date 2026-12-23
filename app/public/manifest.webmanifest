@@ -1,7 +1,7 @@
 {
     "name": "GPM DPR 3D｜降水の三次元分布図",
     "short_name": "GPM DPR 3D",
-    "description": "GPM主衛星の二周波降水レーダ（DPR）が観測した雨の立体構造を、3Dの地図上に表示するWebアプリです。",
+    "description": "GPM主衛星の二周波降水レーダ（DPR）が観測した降水の立体構造を、3Dの地図上に表示するWebアプリです。",
     "lang": "ja",
     "id": "./",
     "start_url": "./",
