@@ -1,0 +1,124 @@
+{
+    "Noto Sans CJK JP Light": [
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/00.woff2",
+            "unicode-range": ["U+0-2EF0"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/01.woff2",
+            "unicode-range": ["U+2EF1-3512"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/02.woff2",
+            "unicode-range": ["U+3513-3AEE"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/03.woff2",
+            "unicode-range": ["U+3AEF-40CA"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/04.woff2",
+            "unicode-range": ["U+40CB-46A6"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/05.woff2",
+            "unicode-range": ["U+46A7-4C82"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/06.woff2",
+            "unicode-range": ["U+4C83-52A8"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/07.woff2",
+            "unicode-range": ["U+52A9-5884"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/08.woff2",
+            "unicode-range": ["U+5885-5E60"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/09.woff2",
+            "unicode-range": ["U+5E61-643C"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/10.woff2",
+            "unicode-range": ["U+643D-6A18"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/11.woff2",
+            "unicode-range": ["U+6A19-6FF4"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/12.woff2",
+            "unicode-range": ["U+6FF5-75D0"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/13.woff2",
+            "unicode-range": ["U+75D1-7BAC"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/14.woff2",
+            "unicode-range": ["U+7BAD-8188"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/15.woff2",
+            "unicode-range": ["U+8189-8764"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/16.woff2",
+            "unicode-range": ["U+8765-8D40"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/17.woff2",
+            "unicode-range": ["U+8D41-931C"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/18.woff2",
+            "unicode-range": ["U+931D-98F8"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/19.woff2",
+            "unicode-range": ["U+98F9-9ED4"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/20.woff2",
+            "unicode-range": ["U+9ED5-B0A3"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/21.woff2",
+            "unicode-range": ["U+B0A4-B67F"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/22.woff2",
+            "unicode-range": ["U+B680-BC5B"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/23.woff2",
+            "unicode-range": ["U+BC5C-C237"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/24.woff2",
+            "unicode-range": ["U+C238-C813"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/25.woff2",
+            "unicode-range": ["U+C814-CDEF"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/26.woff2",
+            "unicode-range": ["U+CDF0-D3CB"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/27.woff2",
+            "unicode-range": ["U+D3CC-FF05"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/28.woff2",
+            "unicode-range": ["U+FF06-24988"]
+        },
+        {
+            "url": "fonts/noto-sans-cjk-jp-light/29.woff2",
+            "unicode-range": ["U+24989-10FFFF"]
+        }
+    ]
+}

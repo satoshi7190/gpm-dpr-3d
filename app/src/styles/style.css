@@ -1,0 +1,604 @@
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+
+/* MapLibreの標準UIと既存のフォーム表示を保つためPreflightは読み込まない。 */
+@source '../../index.html';
+@source '../';
+
+@theme {
+    --font-sans: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+
+    /* 読み込み画面のスピナー。表示中だけ in-data-[startup=pending] で動かす。 */
+    /* 断面をドラッグしている間、動かせる向きに流れる矢印。 */
+    --animate-clipping-drag-flow: clipping-drag-flow 1.2s linear infinite;
+    /* 観測事例の帯が、左の画面の外から滑り込む。読み込み画面の間は止めておく。 */
+    --animate-scene-band-in: scene-band-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+    /* 選んだ観測事例のアイコン。台風は反時計回りに回り、雨は雨粒が斜めに落ちる。
+       位置合わせの translate と重ならないよう、rotate・translate の個別プロパティで動かす。 */
+    --animate-scene-typhoon: scene-typhoon 6s linear infinite;
+    --animate-scene-rain: scene-rain 1.1s linear infinite;
+    /* 雪は、結晶がゆっくり左右に揺れる。 */
+    --animate-scene-snow: scene-snow 3s ease-in-out infinite alternate;
+    /* 雷雨は、稲妻がときどき2回続けて光る。 */
+    --animate-scene-thunder: scene-thunder 2.8s linear infinite;
+
+    @keyframes scene-typhoon {
+        to {
+            rotate: -360deg;
+        }
+    }
+
+    @keyframes scene-rain {
+        0% {
+            translate: 1px -3px;
+            opacity: 0;
+        }
+        30%,
+        70% {
+            opacity: 1;
+        }
+        100% {
+            translate: -1px 3px;
+            opacity: 0;
+        }
+    }
+
+    @keyframes scene-snow {
+        from {
+            rotate: -20deg;
+        }
+        to {
+            rotate: 20deg;
+        }
+    }
+
+    @keyframes scene-thunder {
+        0%,
+        60%,
+        70%,
+        100% {
+            opacity: 0.35;
+        }
+        62%,
+        68%,
+        72% {
+            opacity: 1;
+        }
+        65% {
+            opacity: 0.5;
+        }
+    }
+
+    @keyframes scene-band-in {
+        from {
+            transform: translateX(-100%);
+            opacity: 0;
+        }
+    }
+
+    @keyframes clipping-drag-flow {
+        0% {
+            transform: translateX(18px);
+            opacity: 0;
+        }
+        25%,
+        65% {
+            opacity: 1;
+        }
+        100% {
+            transform: translateX(54px);
+            opacity: 0;
+        }
+    }
+}
+
+@layer base {
+    button,
+    input,
+    select,
+    textarea {
+        font-family: inherit;
+    }
+
+    /* 操作部品の文字は選べないようにし、文字の上でも矢印のカーソルにする。
+       押せる部品に手の形のカーソルを出す cursor-pointer は、ユーティリティの後の層にあるので、こちらより優先される。
+       長押しで出るiOSのメニューも出さない */
+    #app,
+    #startup-screen {
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        cursor: default;
+    }
+    /* 観測データの説明と出典は、コピーできるよう選べるままにする */
+    #about-dialog,
+    #attribution {
+        user-select: text;
+        -webkit-user-select: text;
+        -webkit-touch-callout: default;
+        cursor: auto;
+    }
+}
+
+/* 撮影用に操作部品を隠す。地図の上に重ねた案内や目盛りも消し、地図・降水・切り抜きの線のキャンバスだけを残す */
+:root[data-ui-hidden] {
+    #app > :not(#maplibre-container),
+    #maplibre-container > :not(.maplibregl-canvas-container),
+    .maplibregl-canvas-container > :not(canvas) {
+        visibility: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        transition: none !important;
+    }
+}
+
+/* MapLibreのCSSはレイヤー外で書体を指定するため、こちらもレイヤー外で上書きする。 */
+#maplibre-container,
+.maplibregl-popup {
+    font-family: var(--font-sans);
+}
+
+/* 地図の上では通常の矢印にし、手の形は断面など掴める部品の上だけに出す。 */
+/* 掴める部品の上のカーソルは、断面の操作がキャンバスに直接指定して上書きする。 */
+#maplibre-container .maplibregl-canvas-container.maplibregl-interactive,
+#maplibre-container .maplibregl-canvas-container.maplibregl-interactive:active {
+    cursor: default;
+}
+
+/*
+ * スマホ版。画面幅が640px未満のとき mobile-layout.ts が <html data-layout="mobile"> にし、
+ * PC版の部品を画面の下側と上端へ移す。ここではPC版用のクラスを上書きして、移した先に合わせる。
+ * レイヤー外に書くので、Tailwindのユーティリティより優先される。
+ */
+html:not([data-layout='mobile']) #mobile-dock {
+    display: none;
+}
+
+/* スマホ版では高さの強調を出さない */
+html[data-layout='mobile'] #height-controls {
+    display: none;
+}
+
+/* 下の部品は背景の板なしで重ねるので、部品のある高さだけPC版より濃く暗くし、明るい雲の上でも読めるようにする */
+html[data-layout='mobile'] #edge-shade {
+    background:
+        linear-gradient(to top, #020617d9 0, #020617b3 150px, #02061700 300px),
+        linear-gradient(to bottom, #020617a6 0, #02061700 26%);
+}
+
+/* 地図の上の背景ぼかしは描き直すたびに重いので、スマホ版では使わず、色を濃くして補う */
+html[data-layout='mobile'] :is(#layer-toggle, #layer-panel) {
+    backdrop-filter: none;
+}
+html[data-layout='mobile'] #layer-toggle {
+    background: #101c2bb3;
+}
+html[data-layout='mobile'] #layer-panel {
+    max-width: calc(100vw - 24px);
+    /* 画面の上端の事例のカードに重ならない高さまでにする */
+    max-height: calc(100dvh - 320px);
+    overscroll-behavior: contain;
+    background: #101c2bf2;
+}
+
+/*
+ * 観測事例は、画面の上端に今の事例のカードだけを出す。押すと、ほかの事例を下に並べて開く。
+ * 開け閉めの処理は scene-list.ts にある。
+ */
+html[data-layout='mobile'] #scene-panel {
+    position: relative;
+    margin: 0 10px;
+    max-height: calc(100dvh - 220px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 10px;
+}
+html[data-layout='mobile'] #observation-scene {
+    align-items: stretch;
+}
+html[data-layout='mobile'] #observation-scene > label {
+    flex: none;
+    width: auto;
+    height: 56px;
+    max-width: none;
+    animation: none;
+}
+/* 選んでいる事例は、開いても位置が変わらないよう、いつも一番上に置く */
+html[data-layout='mobile'] #observation-scene > label:has(:checked) {
+    order: -1;
+    z-index: 1;
+}
+html[data-layout='mobile']
+    #scene-panel:not([data-open])
+    #observation-scene
+    > label:not(:has(:checked)) {
+    display: none;
+}
+/* 地図の上に並ぶので、開いている間は背景を濃くして文字を読みやすくする */
+html[data-layout='mobile'] #scene-panel[data-open] #observation-scene > label {
+    background: #0f172ad9;
+}
+html[data-layout='mobile'] #scene-panel[data-open] #observation-scene > label:not(:has(:checked)) {
+    /* 下のカードほど遅れて出る。始まるまでは最初の位置で隠しておく */
+    animation: scene-list-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    /* scene-bands.ts が要素に直接書く、PC版の登場の遅れを打ち消す */
+    animation-delay: calc((var(--scene-row, 1) - 1) * 20ms) !important;
+}
+@keyframes scene-list-in {
+    from {
+        /* カードの高さ56pxと間隔6pxの分だけ戻し、一番上のカードに重ねる */
+        transform: translateY(calc(var(--scene-row, 1) * -62px));
+        opacity: 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    html[data-layout='mobile']
+        #scene-panel[data-open]
+        #observation-scene
+        > label:not(:has(:checked)) {
+        animation: none;
+    }
+}
+/* 一番上のカード全体を押せるように重ね、右端に開け閉めの矢印を出す */
+html[data-layout='mobile'] #scene-list-toggle {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: 56px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: #f8fafc;
+    touch-action: manipulation;
+}
+html[data-layout='mobile'] #scene-list-toggle:focus-visible {
+    outline: 2px solid #7dd3fc;
+    outline-offset: -2px;
+}
+html[data-layout='mobile'] #scene-list-toggle svg {
+    width: 20px;
+    height: 20px;
+    filter: drop-shadow(0 0 3px #020617);
+    transition: transform 0.2s;
+}
+html[data-layout='mobile'] #scene-list-toggle:disabled svg {
+    opacity: 0.4;
+}
+html[data-layout='mobile'] #scene-list-toggle[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+}
+/* 帯と背景は、左端の線も含めてカードの角の丸みに合わせる */
+html[data-layout='mobile'] #observation-scene > label,
+html[data-layout='mobile'] #observation-scene > label > span:first-of-type {
+    border-radius: 10px;
+}
+/* 地図を広く見せるため、カードには説明を出さない */
+html[data-layout='mobile'] #observation-scene [data-scene-note] {
+    display: none;
+}
+/* 観測期間は、凡例のすぐ上の左に置く */
+html[data-layout='mobile'] #observation {
+    position: static;
+    padding: 0;
+    font-size: 12px;
+}
+/* コンパスは、観測期間の上の左に置く */
+html[data-layout='mobile'] #compass {
+    pointer-events: auto;
+}
+
+/* アプリの説明を開くボタンは、出典の末尾に文字と同じくらいの小さなアイコンで置く */
+html[data-layout='mobile'] #about-open {
+    display: inline-grid;
+    width: 14px;
+    height: 14px;
+    margin-left: 6px;
+    vertical-align: -3px;
+    background: none;
+    backdrop-filter: none;
+}
+html[data-layout='mobile'] #about-open svg {
+    width: 12px;
+    height: 12px;
+}
+
+/* 事例の切り替えで、次の事例の用意を待っている間に出す3つの点。日時の位置がずれないよう、下に重ねて置く */
+[data-flight-dots] {
+    position: absolute;
+    top: calc(100% + 14px);
+    display: flex;
+    gap: 8px;
+    opacity: 0;
+    transition: opacity 200ms ease-out;
+}
+/* すぐに用意が済んだときにちらつかないよう、少し待ってから出す */
+#flight-time[data-waiting='true'] [data-flight-dots] {
+    opacity: 1;
+    transition-delay: 300ms;
+}
+/* 重い処理の間も止まりにくいよう、不透明度だけを動かす */
+[data-flight-dots] > i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #bae6fd;
+    box-shadow: 0 0 8px #38bdf8;
+    opacity: 0.2;
+}
+#flight-time[data-waiting='true'] [data-flight-dots] > i {
+    animation: flight-dot 1.2s ease-in-out infinite;
+}
+#flight-time[data-waiting='true'] [data-flight-dots] > i:nth-child(2) {
+    animation-delay: 0.2s;
+}
+#flight-time[data-waiting='true'] [data-flight-dots] > i:nth-child(3) {
+    animation-delay: 0.4s;
+}
+@keyframes flight-dot {
+    0%,
+    60%,
+    100% {
+        opacity: 0.2;
+    }
+    30% {
+        opacity: 1;
+    }
+}
+
+/* 出典は1行にし、横にゆっくり流し続ける。ⓘのボタンは押しやすいよう、流さず右端に置く */
+html[data-layout='mobile'] #attribution {
+    display: flex;
+    align-items: center;
+    position: static;
+    max-width: none;
+    white-space: nowrap;
+    text-align: left;
+    background: none;
+    padding: 6px 12px 4px;
+    font-size: 9px;
+}
+html[data-layout='mobile'] [data-attribution-view] {
+    flex: 1;
+    opacity: 0.7;
+    min-width: 0;
+    overflow: hidden;
+    /* 両端で文字が急に切れないよう、少しずつ透明にする */
+    mask-image: linear-gradient(to right, transparent, #000 12px calc(100% - 12px), transparent);
+}
+/* 同じ文字を2つ並べ、1つ分だけ動かして最初に戻すと、切れ目なく流れて見える */
+html[data-layout='mobile'] [data-attribution-track] {
+    display: flex;
+    width: max-content;
+    animation: attribution-flow 42s linear infinite;
+}
+html[data-layout='mobile'] [data-attribution-text] {
+    flex: none;
+    /* 幅の広い画面でも、2つ目の後ろに空きが出ないようにする */
+    min-width: 100vw;
+    padding-right: 32px;
+}
+html:not([data-layout='mobile']) [data-attribution-copy] {
+    display: none;
+}
+/* 押している間とキーボードで選んでいる間は、リンクが逃げないよう止める */
+html[data-layout='mobile']
+    [data-attribution-view]:is(:active, :has(:focus-visible))
+    [data-attribution-track] {
+    animation-play-state: paused;
+}
+@keyframes attribution-flow {
+    to {
+        transform: translateX(-50%);
+    }
+}
+/* 動きを減らす設定では流さず、指で横にスクロールできるようにする */
+@media (prefers-reduced-motion: reduce) {
+    html[data-layout='mobile'] [data-attribution-view] {
+        overflow-x: auto;
+    }
+    html[data-layout='mobile'] [data-attribution-track] {
+        animation: none;
+    }
+    html[data-layout='mobile'] [data-attribution-copy] {
+        display: none;
+    }
+}
+
+/*
+ * 観測事例のアイコンは、読み込み中は動かさない。重い処理で止まってカクつくため。
+ * 起動時の読み込みが終わるまでは disabled、事例を切り替えている間は data-busy が付く。
+ * 外れたら、選んだ帯のアイコンが最初から動き出す。
+ */
+#observation-scene:is([disabled], [data-busy]) svg,
+#observation-scene:is([disabled], [data-busy]) svg * {
+    animation: none;
+}
+
+/*
+ * 溝を青のグラデーションで塗るスライダー（.fill-slider）。不透明度と高さの強調で使う。
+ * 溝の色を変えるには標準の見た目を外す必要があるので、標準のスライダーに似せて描き直す。
+ * 溝は全体に白に近い水色から水色へのグラデーションを敷き、つまみより右だけを灰色で覆う。
+ * 灰色は下の青が透けないよう、不透明な色にする。
+ * 覆う位置は fill-slider.ts が --fill に書く。
+ * つまみの形はブラウザごとの疑似要素でしか変えられないので、ここにまとめて書く。
+ * 片方のブラウザが知らない疑似要素を同じ指定に混ぜると指定ごと無視されるので、分けて書く。
+ */
+.fill-slider {
+    appearance: none;
+    background: transparent;
+}
+.fill-slider:disabled {
+    cursor: default;
+}
+.fill-slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 9999px;
+    background:
+        linear-gradient(to right, transparent var(--fill, 0%), #475569 var(--fill, 0%)),
+        linear-gradient(to right, #bae6fd, #38bdf8);
+}
+.fill-slider::-moz-range-track {
+    height: 4px;
+    border-radius: 9999px;
+    background:
+        linear-gradient(to right, transparent var(--fill, 0%), #475569 var(--fill, 0%)),
+        linear-gradient(to right, #bae6fd, #38bdf8);
+}
+.fill-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    /* 溝の高さ4pxの中央に、16pxのつまみを合わせる */
+    margin-top: -6px;
+    border-radius: 50%;
+    background: #38bdf8;
+}
+.fill-slider::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 0;
+    border-radius: 50%;
+    background: #38bdf8;
+}
+
+/* つまみにだけ、ゆっくり強弱する光を付ける（.lamp-slider）。不透明度で使う */
+.lamp-slider::-webkit-slider-thumb {
+    animation: lamp-breathe 2.4s ease-in-out infinite;
+}
+.lamp-slider::-moz-range-thumb {
+    animation: lamp-breathe 2.4s ease-in-out infinite;
+}
+/* 読み込み中など押せない間と、動きを減らす設定では光を動かさない */
+.lamp-slider:disabled::-webkit-slider-thumb {
+    animation: none;
+}
+.lamp-slider:disabled::-moz-range-thumb {
+    animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .lamp-slider::-webkit-slider-thumb {
+        animation: none;
+        box-shadow: 0 0 6px #7dd3fc99;
+    }
+    .lamp-slider::-moz-range-thumb {
+        animation: none;
+        box-shadow: 0 0 6px #7dd3fc99;
+    }
+}
+@keyframes lamp-breathe {
+    0%,
+    100% {
+        box-shadow:
+            0 0 3px #7dd3fc66,
+            0 0 6px #38bdf833;
+    }
+    50% {
+        box-shadow:
+            0 0 6px #7dd3fccc,
+            0 0 14px #38bdf880;
+    }
+}
+
+/*
+ * レイヤーパネルと「このアプリについて」のダイアログは、ふわっと開いて閉じる。
+ * 開くときは @starting-style の見た目から、閉じるときは非表示の見た目へ動かす。
+ * display と overlay も allow-discrete で遷移させ、閉じる動きが終わるまで表示を残す。
+ * これらに対応しないブラウザでは、今までどおりすぐに開閉する。
+ */
+#layer-panel,
+#about-dialog,
+#about-dialog::backdrop {
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-behavior: allow-discrete;
+}
+/* パネルは右下のアイコンから出てくるように、右下を起点に少し縮めた状態から広げる */
+#layer-panel {
+    transform-origin: bottom right;
+    transition-property: opacity, translate, scale, display;
+}
+#layer-panel[hidden] {
+    opacity: 0;
+    translate: 0 6px;
+    scale: 0.96;
+}
+@starting-style {
+    #layer-panel:not([hidden]) {
+        opacity: 0;
+        translate: 0 6px;
+        scale: 0.96;
+    }
+}
+/* ダイアログは画面の中央に、少し下から浮き上がる。背景の暗さも一緒にフェードする */
+#about-dialog {
+    transition-duration: 220ms;
+    transition-property: opacity, translate, scale, display, overlay;
+}
+#about-dialog:not([open]) {
+    opacity: 0;
+    translate: 0 12px;
+    scale: 0.98;
+}
+@starting-style {
+    #about-dialog[open] {
+        opacity: 0;
+        translate: 0 12px;
+        scale: 0.98;
+    }
+}
+#about-dialog::backdrop {
+    transition-duration: 220ms;
+    transition-property: opacity, display, overlay;
+    opacity: 0;
+}
+#about-dialog[open]::backdrop {
+    opacity: 1;
+}
+@starting-style {
+    #about-dialog[open]::backdrop {
+        opacity: 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    #layer-panel,
+    #about-dialog,
+    #about-dialog::backdrop {
+        transition: none;
+    }
+}
+
+/*
+ * スクロールバー。暗い画面になじむよう、細くして溝は透明にし、つまみはボタンと同じ水色を薄く使う。
+ * scrollbar-color に対応するブラウザはそちらを使い、古いSafariは ::-webkit-scrollbar で同じ見た目にする
+ */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #7dd3fc40 transparent;
+}
+*:hover {
+    scrollbar-color: #7dd3fc80 transparent;
+}
+@supports not (scrollbar-color: auto) {
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+        background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+        border: 2px solid transparent;
+        border-radius: 999px;
+        background: #7dd3fc40 padding-box;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background-color: #7dd3fc80;
+    }
+}

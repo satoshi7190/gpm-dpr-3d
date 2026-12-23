@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+    <title>GPM DPR 3D</title>
+    <!-- 衛星と、観測した雨の柱。public/icons/ のアイコンと同じ図柄 -->
+    <rect width="64" height="64" rx="14" fill="#0f2236" />
+    <rect x="8" y="13" width="14" height="8" rx="2" fill="#7dd3fc" />
+    <rect x="42" y="13" width="14" height="8" rx="2" fill="#7dd3fc" />
+    <rect x="25" y="10" width="14" height="14" rx="3" fill="#f0f9ff" />
+    <rect x="14" y="40" width="9" height="15" rx="3" fill="#38bdf8" />
+    <rect x="27.5" y="30" width="9" height="25" rx="3" fill="#facc45" />
+    <rect x="41" y="36" width="9" height="19" rx="3" fill="#38bdf8" />
+</svg>

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-ssr/
+public/
+.pnpm-store/
+.pnpm-cache/
+.pnpm-state/
+pnpm-lock.yaml
+*.glsl
