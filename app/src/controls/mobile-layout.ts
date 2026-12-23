@@ -26,11 +26,10 @@ const moves: [selector: string, slot: string][] = [
     ['#scene-panel', 'scenes'],
     ['#layer-panel', 'layers'],
     ['#layer-toggle', 'layers'],
+    ['#about-open', 'layers'],
     // レイヤーのパネルの中へ入れる
     ['#display-controls', 'display'],
     ['#attribution', 'attribution'],
-    // 出典を移した後なので、出典の末尾の入れ先に入る
-    ['#about-open', 'about'],
 ]
 
 const placed: { node: Element; marker: Comment }[] = []

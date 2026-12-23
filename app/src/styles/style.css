@@ -169,10 +169,10 @@ html[data-layout='mobile'] #edge-shade {
 }
 
 /* 地図の上の背景ぼかしは描き直すたびに重いので、スマホ版では使わず、色を濃くして補う */
-html[data-layout='mobile'] :is(#layer-toggle, #layer-panel) {
+html[data-layout='mobile'] :is(#layer-toggle, #about-open, #layer-panel) {
     backdrop-filter: none;
 }
-html[data-layout='mobile'] #layer-toggle {
+html[data-layout='mobile'] :is(#layer-toggle, #about-open) {
     background-color: #101c2bb3;
 }
 html[data-layout='mobile'] #layer-panel {
@@ -293,21 +293,6 @@ html[data-layout='mobile'] #compass {
     pointer-events: auto;
 }
 
-/* アプリの説明を開くボタンは、出典の末尾に文字と同じくらいの小さなアイコンで置く */
-html[data-layout='mobile'] #about-open {
-    display: inline-grid;
-    width: 14px;
-    height: 14px;
-    margin-left: 6px;
-    vertical-align: -3px;
-    background: none;
-    backdrop-filter: none;
-}
-html[data-layout='mobile'] #about-open svg {
-    width: 12px;
-    height: 12px;
-}
-
 /* 事例の切り替えで、次の事例の用意を待っている間に出す3つの点。日時の位置がずれないよう、下に重ねて置く */
 [data-flight-dots] {
     position: absolute;
@@ -351,7 +336,7 @@ html[data-layout='mobile'] #about-open svg {
     }
 }
 
-/* 出典は1行にし、横にゆっくり流し続ける。ⓘのボタンは押しやすいよう、流さず右端に置く */
+/* 出典は1行にし、横にゆっくり流し続ける */
 html[data-layout='mobile'] #attribution {
     display: flex;
     align-items: center;
