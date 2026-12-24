@@ -292,8 +292,8 @@ function setEarthDark(dark: boolean) {
     setLine('boundary-glow', { 'line-opacity': dark ? 0.18 : 0 })
     setLine('boundary-glow-core', { 'line-opacity': dark ? 0.45 : 0 })
     // 画面の中央に出す観測日時と重ならないよう、地名も一緒に消す
-    for (const { id, type } of target.getStyle().layers) {
-        if (type !== 'symbol' || !id.startsWith('label-')) continue
+    for (const id of target.getLayersOrder()) {
+        if (!id.startsWith('label-')) continue
         target.setPaintProperty(id, 'text-opacity-transition', EARTH_DARK_TRANSITION)
         target.setPaintProperty(id, 'text-opacity', dark ? 0 : LABEL_OPACITY)
     }
@@ -782,6 +782,8 @@ async function initializeMap() {
             // 飛んでいる間に次の事例のデータを読み、層を入れ替える
             layer!.setLoadWhileMoving(false)
             layer!.setFlying(true)
+            // 飛んでいる間だけ、背景ぼかしと線のにじみを style.css で止める
+            document.documentElement.toggleAttribute('data-flying', true)
             // 出現の途中で選び直したときに、引っ込める観測帯に面を残さない
             layer!.setRoofFill(false)
             // 次の事例に入れ替え終わるまでは、一番引いたところで待つ
@@ -808,6 +810,7 @@ async function initializeMap() {
             void flight.then(() => {
                 if (run.signal.aborted) return
                 flying = false
+                document.documentElement.toggleAttribute('data-flying', false)
                 if (!disposed) layer?.setFlying(false)
             })
             // 引いている間、画面の中央に今の事例の日時を出し、データを待たずに次の事例の日時へ回す

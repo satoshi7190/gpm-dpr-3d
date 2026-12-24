@@ -168,6 +168,15 @@ html[data-layout='mobile'] #edge-shade {
         linear-gradient(to bottom, #020617a6 0, #02061700 26%);
 }
 
+/* 事例の切り替えで飛んでいる間は、地図が毎フレーム変わって重いので、
+ * 背景ぼかしと、線のCanvas全体にかかるにじみを止める */
+html[data-flying] .backdrop-blur-md {
+    backdrop-filter: none;
+}
+html[data-flying] [data-outline-canvas] {
+    filter: none !important;
+}
+
 /* 地図の上の背景ぼかしは描き直すたびに重いので、スマホ版では使わず、色を濃くして補う */
 html[data-layout='mobile'] :is(#layer-toggle, #about-open, #layer-panel) {
     backdrop-filter: none;

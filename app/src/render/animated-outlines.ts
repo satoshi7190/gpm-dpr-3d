@@ -29,6 +29,7 @@ function outlineCanvas(map: Map) {
     const canvas = renderer.domElement
     canvas.className = 'pointer-events-none absolute inset-0'
     canvas.setAttribute('aria-hidden', 'true')
+    canvas.dataset.outlineCanvas = ''
     // WebGLの線は1pxでしか描けないので、暗い縁取りと水色のにじみで太く見せ、地図の上で目立たせる。
     if (RENDER_QUALITY.outlineGlow)
         canvas.style.filter = 'drop-shadow(0 0 1px #020617) drop-shadow(0 0 3px #67e8f9b3)'

@@ -22,9 +22,11 @@ export const RENDER_QUALITY = TOUCH_DEVICE
       }
     : {
           pixelRatio: undefined,
-          stepScale: { still: 0.45, moving: 0.9, flying: 0.9 },
-          maxSteps: { still: 768, moving: 384, flying: 384 },
+          // 飛んでいる間は降水が画面いっぱいに映り、高解像度の画面では重いので、動かすときより粗くする
+          stepScale: { still: 0.45, moving: 0.9, flying: 2 },
+          maxSteps: { still: 768, moving: 384, flying: 128 },
           cloudReliefInFlight: true,
           outlineGlow: true,
-          outlineFrameMs: 0,
+          // 地図の描画と同じ画面更新の中で、線をもう一度描かない
+          outlineFrameMs: 8,
       }

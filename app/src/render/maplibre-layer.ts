@@ -402,8 +402,10 @@ export function createMapLibreLayer(
 
     function pump() {
         if (disposed || fetchPaused() || interacting || selectionFrozen()) return
+        // 事例の切り替えで作った直後の層は、まだ movestart を受けていないので、flying でも見分ける
+        const limit = moving || flying ? CONCURRENT_LOADS.moving : CONCURRENT_LOADS.still
         for (const [id, level] of desired) {
-            if (pending.size >= (moving ? CONCURRENT_LOADS.moving : CONCURRENT_LOADS.still)) break
+            if (pending.size >= limit) break
             if (active.get(id)?.level === level || pending.has(id) || failed.has(`${id}/${level}`))
                 continue
             const controller = new AbortController()
