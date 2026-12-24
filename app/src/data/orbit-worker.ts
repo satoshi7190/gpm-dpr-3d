@@ -4,7 +4,7 @@
  * 画面と同じスレッドで展開すると描画が止まるので、ここで展開して値だけを返す。
  * 開き方と検査は openOrbitStore をそのまま使う。
  */
-import { FetchStore } from 'zarrita'
+import { FetchStore, registry } from 'zarrita'
 import { openOrbitStore, textureValueScale } from './orbit-data'
 import { packVolume } from './volume-data'
 import type { DetailLevel, OrbitData } from './orbit-data'
@@ -30,6 +30,10 @@ const scope = self as unknown as DedicatedWorkerGlobalScope
 // 開いたZarrは、open の要求の番号で覚える。目録だけなので、閉じずに持っておく
 const stores = new Map<number, OrbitData>()
 const controllers = new Map<number, AbortController>()
+
+// 展開に使うBloscは、最初のチャンクが届くのを待たずに読み始めておく。
+// 失敗しても、展開するときに zarrita が読み直してエラーを返すので、ここでは無視する
+void Promise.resolve(registry.get('blosc')?.()).catch(() => {})
 
 /** メインスレッドへ転送できるよう、配列が占める範囲だけの ArrayBuffer にそろえる */
 function own(array: Float32Array) {

@@ -61,6 +61,12 @@ import { guidesVisible, onGuidesVisibleChange } from '../config/guide-visibility
 
 import type { OutlineHit, OutlinePoint } from '../clipping/clipping-outline'
 
+/**
+ * 同時に読み込む地域の数。1地域は数KBと軽く、通信の往復を待つ時間のほうが長いので、
+ * 止まっているときは多めに読む。動いている間は、差し替えの処理で動きが止まらないよう少なくする
+ */
+const CONCURRENT_LOADS = { still: 8, moving: 3 }
+
 // 表示の種類の切り替えで、前の表示が消えてから次の表示が出そろうまでの時間。前半で消え、後半で出る
 const MOSAIC_DURATION = 1100
 
@@ -397,7 +403,7 @@ export function createMapLibreLayer(
     function pump() {
         if (disposed || fetchPaused() || interacting || selectionFrozen()) return
         for (const [id, level] of desired) {
-            if (pending.size >= 3) break
+            if (pending.size >= (moving ? CONCURRENT_LOADS.moving : CONCURRENT_LOADS.still)) break
             if (active.get(id)?.level === level || pending.has(id) || failed.has(`${id}/${level}`))
                 continue
             const controller = new AbortController()

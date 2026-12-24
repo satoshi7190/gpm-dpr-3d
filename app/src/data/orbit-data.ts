@@ -160,10 +160,16 @@ export async function openOrbitStore(source: Readable, signal: AbortSignal) {
             signal.throwIfAborted()
             const index = level === 'overview' ? 0 : 1
             const array = arrays[index]!
+            // 雨のない地域は色分けしないので、区分の割合は読まない
+            const hasRain = tile.levels[level].rainCells > 0
             const [chunk, solidChunk, convectiveChunk] = await Promise.all([
                 array.getChunk([tile.index, 0, 0, 0], { signal }),
-                solidArrays?.[index]!.getChunk([tile.index, 0, 0, 0], { signal }),
-                convectiveArrays?.[index]!.getChunk([tile.index, 0, 0, 0], { signal }),
+                hasRain
+                    ? solidArrays?.[index]!.getChunk([tile.index, 0, 0, 0], { signal })
+                    : undefined,
+                hasRain
+                    ? convectiveArrays?.[index]!.getChunk([tile.index, 0, 0, 0], { signal })
+                    : undefined,
             ])
             signal.throwIfAborted()
             const [nx, ny, nz] = manifest.levels[level].dimensions
