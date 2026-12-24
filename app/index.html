@@ -644,7 +644,7 @@
                                     checked
                                     disabled
                                 />
-                                雲（赤外）
+                                雲（MERGIR）
                                 <span
                                     class="ml-auto text-[11px] whitespace-nowrap text-[#cbd5e1]"
                                     id="cloud-time"
@@ -850,7 +850,7 @@
                 </div>
                 <p class="mt-3 mb-0">
                     GPM（全球降水観測計画）はNASAとJAXAが中心となって進める、雨や雪を宇宙から観測するミッションです。
-                    このアプリでは、GPM主衛星の二周波降水レーダ（DPR）が捉えた降水を立体で表示します。色分けは、降水強度・降水タイプ・雨と雪の3種類です。あわせて、衛星全球降水マップ（GSMaP）の降水分布と、赤外の雲画像も表示できます。
+                    このアプリでは、GPM主衛星の二周波降水レーダ（DPR）が捉えた降水を立体で表示します。色分けは、降水強度・降水タイプ・雨と雪の3種類です。あわせて、衛星全球降水マップ（GSMaP）の降水分布、赤外の雲画像、上空の風も表示できます。
                 </p>
                 <!-- ソースコードのリポジトリ -->
                 <p class="mt-3 mb-0">
@@ -924,7 +924,10 @@
                         雲の立体は、赤外の輝度温度から雲頂の高さを見積もったものです。寒い季節の事例では高めに出ます。
                     </li>
                     <li>
-                        GSMaPは1時間の平均、雲画像はDPRの通過に近い時刻の1枚です。DPRの観測と時刻が少しずれます。
+                        GSMaPは1時間の平均、雲画像と風はDPRの通過に近い時刻のものです。DPRの観測と時刻が少しずれます。
+                    </li>
+                    <li>
+                        風は観測値そのものではなく、観測と数値モデルを組み合わせて計算した値です。線は、その時刻の風が変わらずに吹き続けるとみなして流しています。
                     </li>
                 </ul>
                 <!-- 使用したデータ。詳しい元ファイル名などは DATA_SOURCES.md にある -->
@@ -1019,6 +1022,36 @@
                         雲の立体表示は、輝度温度と緯度ごとの地表の温度の差から雲頂の高さを見積もったものです
                     </li>
                 </ul>
+                <h3 class="mt-5 mb-1.5 text-[13px] font-semibold text-[#f1f5f9]">ERA5：上空の風</h3>
+                <ul class="m-0 list-disc space-y-1 pl-5 marker:text-[#475569]">
+                    <li>
+                        Copernicus Climate Change Serviceが作成した再解析データ<a
+                            class="text-[#7dd3fc] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-[#7dd3fc]"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-pressure-levels"
+                            >ERA5</a
+                        >。約25 km格子、1時間間隔。Google Cloudで公開されている<a
+                            class="text-[#7dd3fc] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-[#7dd3fc]"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href="https://github.com/google-research/arco-era5"
+                            >ARCO-ERA5</a
+                        >から取得し、加工しています
+                    </li>
+                    <li>
+                        高さは850 hPaで、上空約1.5
+                        kmの風です。DPRの通過にもっとも近い正時のデータを使っています
+                    </li>
+                    <li>風が強いところほど、線が長く、速く流れます</li>
+                    <li>
+                        格子が粗いため、台風の中心付近などの強い風は、実際より弱めに出ることがあります
+                    </li>
+                    <li>
+                        標高が約1.5
+                        kmを超える山地では、この高さが地面の下になります。そこに出る線は計算で補われた値で、実際の風ではありません
+                    </li>
+                </ul>
                 <h3 class="mt-5 mb-1.5 text-[13px] font-semibold text-[#f1f5f9]">観測事例</h3>
                 <p class="mt-0 mb-2 text-[12px] text-[#94a3b8]">
                     時刻はすべてUTCです。DPRの通過は、表示の中心を観測した時刻です。
@@ -1050,6 +1083,11 @@
                                 <th
                                     class="border-b border-[#ffffff1a] py-1.5 pr-3 text-left font-normal whitespace-nowrap text-[#94a3b8]"
                                 >
+                                    風
+                                </th>
+                                <th
+                                    class="border-b border-[#ffffff1a] py-1.5 pr-3 text-left font-normal whitespace-nowrap text-[#94a3b8]"
+                                >
                                     紹介
                                 </th>
                             </tr>
@@ -1074,6 +1112,11 @@
                                 >
                                     04:30
                                 </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    04:00
+                                </td>
                                 <td class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top"></td>
                             </tr>
                             <tr>
@@ -1094,6 +1137,11 @@
                                     class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
                                 >
                                     22:30
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    23:00
                                 </td>
                                 <td class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top">
                                     <a
@@ -1118,6 +1166,11 @@
                                     class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
                                 >
                                     15時台
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    15:00
                                 </td>
                                 <td
                                     class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
@@ -1153,6 +1206,11 @@
                                 >
                                     03:30
                                 </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    04:00
+                                </td>
                                 <td class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top">
                                     <a
                                         class="text-[#7dd3fc] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-[#7dd3fc]"
@@ -1176,6 +1234,11 @@
                                     class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
                                 >
                                     16時台
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    16:00
                                 </td>
                                 <td
                                     class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
@@ -1211,6 +1274,11 @@
                                 >
                                     12:30
                                 </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    13:00
+                                </td>
                                 <td class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top">
                                     <a
                                         class="text-[#7dd3fc] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-[#7dd3fc]"
@@ -1239,6 +1307,11 @@
                                     class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
                                 >
                                     09:30
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    10:00
                                 </td>
                                 <td class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top">
                                     <a
