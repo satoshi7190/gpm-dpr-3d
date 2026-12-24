@@ -28,6 +28,7 @@ import { setRollingText } from './controls/rolling-text'
 import { bindProjectionControls } from './controls/projection-controls'
 import { bindBaseMapToggles } from './controls/base-map-toggles'
 import { createGsmapLayer, loadGsmapManifest } from './layers/gsmap-layer'
+import { createWindLayer } from './layers/wind-layer'
 import { registerMapProtocols } from './layers/map-protocols'
 import { createCloudLayer, loadCloudManifest, removeOutgoingClouds } from './layers/cloud-layer'
 import { prepareCameraIntro } from './controls/camera-intro'
@@ -115,6 +116,7 @@ let disposed = false
 let map: Map | undefined
 let layer: ReturnType<typeof createMapLibreLayer> | undefined
 let gsmap: ReturnType<typeof createGsmapLayer> | undefined
+let wind: ReturnType<typeof createWindLayer> | undefined
 
 // アプリのプログラムを読み終えた時点を、読み込み画面の10%とする
 setStartupProgress(0.1)
@@ -276,6 +278,7 @@ function setEarthDark(dark: boolean) {
     // 観測帯の面は、次の事例の層を作ったときにだけ出し、寄り始めたら消す
     if (!dark) layer?.setRoofFill(false)
     gsmap?.setShown(!dark)
+    wind?.setShown(!dark)
     layer?.setCloudReliefHidden(dark)
     const target = map
     if (!target) return
@@ -693,8 +696,9 @@ async function initializeMap() {
         gsmapData = rain.data
         weatherController.abort()
         weatherController = new AbortController()
-        gsmap = undefined
-        for (const id of ['gsmap', 'cloud']) {
+        gsmap = wind = undefined
+        document.querySelector('#wind-error')!.textContent = ''
+        for (const id of ['gsmap', 'cloud', 'wind']) {
             // 表示中の時刻はレイヤーを作るときに書き込む
             document.querySelector(`#${id}-time`)!.textContent = ''
             document.querySelector<HTMLInputElement>(`#${id}-visible`)!.disabled = true
@@ -722,6 +726,15 @@ async function initializeMap() {
                 weatherController.signal,
                 observationScenes[scene].gsmapTime,
                 // 地球を黒く沈めている間は隠して作り、寄り始めたら出す
+                !earthDark,
+            )
+        const { windPath, camera } = observationScenes[scene]
+        if (windPath)
+            wind = createWindLayer(
+                map!,
+                windPath,
+                camera.center,
+                weatherController.signal,
                 !earthDark,
             )
     }

@@ -656,6 +656,31 @@
                                 role="alert"
                             ></p>
                         </div>
+                        <!-- 上空約1.5 kmの風を流れる線で重ねる。風のデータがある事例だけ選べる -->
+                        <div>
+                            <label
+                                class="flex min-h-9 cursor-pointer items-center gap-2.5 text-[12px] text-[#94a3b8] transition-colors duration-200 has-checked:text-[#f1f5f9]"
+                                for="wind-visible"
+                            >
+                                <input
+                                    class="m-0 size-3 shrink-0 cursor-pointer appearance-none rounded-full bg-[#334155] shadow-[inset_0_1px_2px_#000a] transition-[background-color,box-shadow] duration-200 checked:bg-[#7dd3fc] checked:shadow-[0_0_4px_#7dd3fc,0_0_10px_#38bdf8b3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7dd3fc] focus-visible:outline-solid disabled:cursor-default disabled:opacity-50"
+                                    id="wind-visible"
+                                    type="checkbox"
+                                    checked
+                                    disabled
+                                />
+                                風（ERA5）
+                                <span
+                                    class="ml-auto text-[11px] whitespace-nowrap text-[#94a3b8]"
+                                    id="wind-time"
+                                ></span>
+                            </label>
+                            <p
+                                class="mb-0 text-[11px] text-[#fca5a5] empty:hidden"
+                                id="wind-error"
+                                role="alert"
+                            ></p>
+                        </div>
                         <!-- 雲頂の高さで雲を立体にする。雲頂の高さのデータがある事例だけ選べる -->
                         <label
                             class="flex min-h-9 cursor-pointer items-center gap-2.5 text-[12px] text-[#94a3b8] transition-colors duration-200 has-checked:text-[#f1f5f9] has-disabled:cursor-default"
@@ -1312,6 +1337,13 @@
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 >GPM / NASA・JAXA</a
+                            >
+                            ·
+                            <a
+                                href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-pressure-levels"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                >ERA5 / Copernicus Climate Change Service</a
                             >
                             ·
                             <a

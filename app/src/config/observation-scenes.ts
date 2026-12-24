@@ -16,6 +16,8 @@ interface ObservationSceneConfig {
     cloudTime?: string
     // 雲の立体表示に使う、全球の雲頂の高さのZarr
     cloudReliefPath?: string
+    // ERA5の風。データが無い事例は省く
+    windPath?: string
 }
 
 /** 事例を表示するときのズーム。降水の大きさを見比べられるよう、全事例で揃える */
@@ -39,6 +41,7 @@ const scenes = {
         cloudPath: 'data/fuji-20230602/mergir/',
         cloudTime: '2023-06-02T04:30:00Z',
         cloudReliefPath: 'data/fuji-20230602/cloud-relief.zarr/',
+        windPath: 'data/fuji-20230602/wind/',
     },
     'hinnamnor-20220903': {
         label: '台風11号・先島諸島',
@@ -56,6 +59,7 @@ const scenes = {
         cloudPath: 'data/hinnamnor-20220903/mergir/',
         cloudTime: '2022-09-03T22:30:00Z',
         cloudReliefPath: 'data/hinnamnor-20220903/cloud-relief.zarr/',
+        windPath: 'data/hinnamnor-20220903/wind/',
     },
     'ida-20210829': {
         label: 'ハリケーン・ルイジアナ',
@@ -73,6 +77,7 @@ const scenes = {
         cloudPath: 'data/ida-20210829/mergir/',
         cloudTime: '2021-08-29T15:00:00Z',
         cloudReliefPath: 'data/ida-20210829/cloud-relief.zarr/',
+        windPath: 'data/ida-20210829/wind/',
     },
     'kyushu-20200705': {
         label: '7月豪雨・九州',
@@ -90,6 +95,7 @@ const scenes = {
         cloudPath: 'data/kyushu-20200705/mergir/',
         cloudTime: '2020-07-05T03:30:00Z',
         cloudReliefPath: 'data/kyushu-20200705/cloud-relief.zarr/',
+        windPath: 'data/kyushu-20200705/wind/',
     },
     'arkansas-20180224': {
         label: '雷雨・アメリカ中南部',
@@ -107,6 +113,7 @@ const scenes = {
         cloudPath: 'data/arkansas-20180224/mergir/',
         cloudTime: '2018-02-24T16:00:00Z',
         cloudReliefPath: 'data/arkansas-20180224/cloud-relief.zarr/',
+        windPath: 'data/arkansas-20180224/wind/',
     },
     'blizzard-20160123': {
         label: '冬の嵐・アメリカ北東部',
@@ -124,6 +131,7 @@ const scenes = {
         cloudPath: 'data/blizzard-20160123/mergir/',
         cloudTime: '2016-01-23T12:30:00Z',
         cloudReliefPath: 'data/blizzard-20160123/cloud-relief.zarr/',
+        windPath: 'data/blizzard-20160123/wind/',
     },
     'japansea-20141202': {
         label: '筋状の雪雲・日本海',
@@ -142,6 +150,7 @@ const scenes = {
         cloudPath: 'data/japansea-20141202/mergir/',
         cloudTime: '2014-12-02T09:30:00Z',
         cloudReliefPath: 'data/japansea-20141202/cloud-relief.zarr/',
+        windPath: 'data/japansea-20141202/wind/',
     },
 } satisfies Record<string, ObservationSceneConfig>
 

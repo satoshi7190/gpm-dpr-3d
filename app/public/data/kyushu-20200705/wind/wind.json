@@ -1,0 +1,16 @@
+{
+    "version": 1,
+    "encoding": "int16-uv",
+    "scale": 0.01,
+    "origin": [
+        99.0,
+        6.0
+    ],
+    "step": 0.25,
+    "width": 241,
+    "height": 201,
+    "time": "2020-07-05T04:00:00Z",
+    "level": 850,
+    "maxSpeed": 32.67,
+    "source": "ERA5 (ARCO-ERA5)"
+}

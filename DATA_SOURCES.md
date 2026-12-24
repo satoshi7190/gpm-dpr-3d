@@ -99,6 +99,32 @@ DPRが通過した時刻にもっとも近い1時刻分を表示します。1フ
 [3DRAINユーザーガイドの「雲画像」](https://www.eorc.jaxa.jp/GPM/3DRAIN/userguide_j.html)と[NASAのGPM_MERGIR製品説明](https://data.nasa.gov/dataset/ncep-cpc-l3-half-hourly-4km-global-60s-60n-merged-ir-v1-gpm-mergir-at-ges-disc-586ed)を見比べると、どちらも元の観測データはNOAA/CPCの同じ全球合成赤外データ系列だと判断できます。配布経路とファイル形式は異なります。
 このアプリでは、GES DISCのデータから白さ・透明度・再投影を独自に処理しています。
 
+## ERA5：上空の風
+
+上空約1.5 kmの風を、流れる線で重ねます。
+
+- 作成元：Copernicus Climate Change Service（C3S）、[ERA5 気圧面データ](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-pressure-levels)
+- 取得先：Google Cloudの公開データ [ARCO-ERA5](https://github.com/google-research/arco-era5)。`ar/full_37-1h-0p25deg-chunk-1.zarr-v3` から必要な時刻だけを読みます
+- 使用変数：850 hPaの `u_component_of_wind` と `v_component_of_wind`。上空約1.5 kmの風にあたります
+- 時刻：DPRが表示の中心を通過した時刻に一番近い正時
+- 範囲：表示の中心の周り、東西60度・南北50度。格子の間隔は0.25度です
+- 変換処理：[era5_wind_to_grid.py](python/scripts/era5_wind_to_grid.py)
+- 配信先：`app/public/data/{事例}/wind/`
+
+| `scene`              | 時刻             | 西   | 南  | 東  | 北  |
+| -------------------- | ---------------- | ---- | --- | --- | --- |
+| `fuji-20230602`      | 2023-06-02 04:00 | 111  | 11  | 171 | 61  |
+| `hinnamnor-20220903` | 2022-09-03 23:00 | 95   | 0   | 155 | 50  |
+| `ida-20210829`       | 2021-08-29 15:00 | -120 | 4   | -60 | 54  |
+| `kyushu-20200705`    | 2020-07-05 04:00 | 99   | 6   | 159 | 56  |
+| `arkansas-20180224`  | 2018-02-24 16:00 | -125 | 9   | -65 | 59  |
+| `blizzard-20160123`  | 2016-01-23 13:00 | -102 | 14  | -42 | 64  |
+| `japansea-20141202`  | 2014-12-02 10:00 | 105  | 12  | 165 | 62  |
+
+ERA5は観測と数値モデルを組み合わせた再解析値で、実測そのものではありません。流れる線は、風がこの時刻のまま変わらないとみなして描いています。
+
+ロッキー山脈のように標高が約1.5 kmを超える場所では、850 hPaの面が地面の下になります。そこの風は計算で補われた値で、実際には吹いていません。
+
 ## 背景地図・地名・海岸線
 
 位置を確かめるための背景で、どの事例でも共通のデータを使います。
