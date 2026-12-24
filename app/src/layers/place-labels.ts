@@ -15,6 +15,10 @@ export function createPlaceLabels() {
                     faces.map((face) => ({
                         ...face,
                         url: new URL(face.url, document.baseURI).href,
+                        // よく使う文字のファイルは、たくさんの区間をカンマ区切りの1つの文字列で持っている
+                        'unicode-range': face['unicode-range']?.flatMap((range) =>
+                            range.split(','),
+                        ),
                     })),
                 ],
             ),
