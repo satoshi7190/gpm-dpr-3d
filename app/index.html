@@ -656,6 +656,19 @@
                                 role="alert"
                             ></p>
                         </div>
+                        <!-- 雲頂の高さで雲を立体にする。雲頂の高さのデータがある事例だけ選べる -->
+                        <label
+                            class="flex min-h-9 cursor-pointer items-center gap-2.5 text-[12px] text-[#cbd5e1] transition-colors duration-200 has-checked:text-[#f1f5f9] has-disabled:cursor-default"
+                            for="cloud-relief-visible"
+                        >
+                            <input
+                                class="m-0 size-3 shrink-0 cursor-pointer appearance-none rounded-full bg-[#334155] shadow-[inset_0_1px_2px_#000a] transition-[background-color,box-shadow] duration-200 checked:bg-[#7dd3fc] checked:shadow-[0_0_4px_#7dd3fc,0_0_10px_#38bdf8b3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7dd3fc] focus-visible:outline-solid disabled:cursor-default disabled:opacity-50"
+                                id="cloud-relief-visible"
+                                type="checkbox"
+                                disabled
+                            />
+                            立体の雲（MERGIR）
+                        </label>
                         <!-- 上空約1.5 kmの風を流れる線で重ねる。風のデータがある事例だけ選べる -->
                         <div>
                             <label
@@ -680,19 +693,6 @@
                                 role="alert"
                             ></p>
                         </div>
-                        <!-- 雲頂の高さで雲を立体にする。雲頂の高さのデータがある事例だけ選べる -->
-                        <label
-                            class="flex min-h-9 cursor-pointer items-center gap-2.5 text-[12px] text-[#cbd5e1] transition-colors duration-200 has-checked:text-[#f1f5f9] has-disabled:cursor-default"
-                            for="cloud-relief-visible"
-                        >
-                            <input
-                                class="m-0 size-3 shrink-0 cursor-pointer appearance-none rounded-full bg-[#334155] shadow-[inset_0_1px_2px_#000a] transition-[background-color,box-shadow] duration-200 checked:bg-[#7dd3fc] checked:shadow-[0_0_4px_#7dd3fc,0_0_10px_#38bdf8b3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7dd3fc] focus-visible:outline-solid disabled:cursor-default disabled:opacity-50"
-                                id="cloud-relief-visible"
-                                type="checkbox"
-                                disabled
-                            />
-                            雲の立体
-                        </label>
                         <!-- 観測範囲の線は断面をつかむ部品も兼ねるので、隠すと断面の操作もできなくなる -->
                         <label
                             class="flex min-h-9 cursor-pointer items-center gap-2.5 text-[12px] text-[#cbd5e1] transition-colors duration-200 has-checked:text-[#f1f5f9]"
@@ -921,7 +921,7 @@
                         雨と雪、降水タイプは、DPRの観測からアルゴリズムで判定した区分です。地上の観測で検証したものではありません。
                     </li>
                     <li>
-                        雲の立体は、赤外の輝度温度から雲頂の高さを見積もったものです。寒い季節の事例では高めに出ます。
+                        立体の雲は、赤外の輝度温度から雲頂の高さを見積もったものです。寒い季節の事例では高めに出ます。
                     </li>
                     <li>
                         GSMaPは1時間の平均、雲画像と風はDPRの通過に近い時刻のものです。DPRの観測と時刻が少しずれます。
@@ -1019,7 +1019,7 @@
                         赤外輝度温度の低いところほど白くした表示用の配色で、雲の量や雲頂の高さを測ったものではありません
                     </li>
                     <li>
-                        雲の立体表示は、輝度温度と緯度ごとの地表の温度の差から雲頂の高さを見積もったものです
+                        立体の雲は、輝度温度と緯度ごとの地表の温度の差から雲頂の高さを見積もったものです
                     </li>
                 </ul>
                 <h3 class="mt-5 mb-1.5 text-[13px] font-semibold text-[#f1f5f9]">ERA5：上空の風</h3>
