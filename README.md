@@ -9,7 +9,7 @@ GPM DPRが観測した降水を、地図上に3Dで表示するWebアプリで�
 - デモ：<https://satoshi7190.github.io/gpm-dpr-3d/>
 - Webアプリ：[app/](app/README.md)
 - データ変換：[python/](python/)
-- 使用データの取得元と元ファイル名：[DATA_SOURCES.md](DATA_SOURCES.md)
+- データの出典：[DATA_SOURCES.md](DATA_SOURCES.md)
 
 ## 構成
 
