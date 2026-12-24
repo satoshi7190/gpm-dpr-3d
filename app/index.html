@@ -1264,11 +1264,10 @@
                 </div>
             </div>
             <!-- DPRの観測期間。右下の出典と下端をそろえて、画面の左下に置く -->
-            <!-- 出典より大きくして読みやすくする -->
+            <!-- 出典より大きくして読みやすくする。文字の上でも地図を操作できるよう、クリックは地図へ通す -->
             <p
-                class="absolute bottom-[max(0px,env(safe-area-inset-bottom))] left-[max(0px,env(safe-area-inset-left))] m-0 px-2 py-1 text-[13px] leading-[1.5] whitespace-nowrap text-[#94a3b8] tabular-nums empty:hidden"
+                class="pointer-events-none absolute bottom-[max(0px,env(safe-area-inset-bottom))] left-[max(0px,env(safe-area-inset-left))] m-0 px-2 py-1 text-[13px] leading-[1.5] whitespace-nowrap text-[#94a3b8] tabular-nums empty:hidden"
                 id="observation"
-                data-flight-sink
             ></p>
             <footer
                 id="attribution"

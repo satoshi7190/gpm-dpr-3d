@@ -177,32 +177,31 @@ html[data-flying] [data-outline-canvas] {
     filter: none !important;
 }
 
-/* 飛んでいる間は地図を操作できないので、コンパス・ズーム・レイヤー・情報のボタンを右へ滑らせて消し、着いたら戻す。
+/* 飛んでいる間は地図を操作できないので、コンパス・ズーム・レイヤー・情報のボタンを右へ滑らせて消し、着いたら元の位置に出す。
  * visibility も切り替えて、見えない間はクリックやキーボードで押せないようにする */
-/* 戻るときは減速しながら元の位置に収め、消えるときはゆっくり動き出して加速しながら抜けさせる。
+/* 戻るときは滑らせず、元の位置でフェードだけする。消えるときは、ゆっくり動き出して加速しながら抜けさせる。
  * 遷移には変わった先の指定が使われるので、消えるときの動きは隠した状態のほうに書く */
 [data-flight-hide],
 [data-flight-sink] {
-    --flight-ui-ease: cubic-bezier(0, 0, 0.2, 1);
-    --flight-ui-duration: 450ms;
     transition:
-        opacity var(--flight-ui-duration) var(--flight-ui-ease),
-        translate var(--flight-ui-duration) var(--flight-ui-ease),
-        visibility var(--flight-ui-duration);
+        opacity 450ms ease-out,
+        visibility 450ms;
 }
 html[data-flying] [data-flight-hide],
 html:has(#flight-time[data-visible='true']) [data-flight-sink] {
-    --flight-ui-ease: cubic-bezier(0.4, 0, 1, 1);
-    --flight-ui-duration: 350ms;
+    transition:
+        opacity 350ms cubic-bezier(0.4, 0, 1, 1),
+        translate 350ms cubic-bezier(0.4, 0, 1, 1),
+        visibility 350ms;
 }
 html[data-flying] [data-flight-hide] {
     visibility: hidden;
     opacity: 0;
     translate: 32px 0;
 }
-/* 凡例・表示の切り替え・不透明度・観測期間は下へ引っ込める。
+/* 凡例・表示の切り替え・不透明度は下へ引っ込める。
  * 凡例は降水が出る演出と連動して動くので、着くまで待たず、中央の日時が消えて寄り始めるときに戻す。
- * 出典は地図の表示中に必要なので、隠さずに残す */
+ * 観測期間と、地図の表示中に必要な出典は、隠さずに残す */
 html:has(#flight-time[data-visible='true']) [data-flight-sink] {
     visibility: hidden;
     opacity: 0;
@@ -216,7 +215,7 @@ html[data-layout='mobile']:has(#flight-time[data-visible='true']) [data-flight-s
 @media (prefers-reduced-motion: reduce) {
     [data-flight-hide],
     [data-flight-sink] {
-        transition: none;
+        transition: none !important;
     }
 }
 
