@@ -1,6 +1,6 @@
 # gpm-dpr-3d
 
-GPM DPRの観測データを変換し、降水の立体構造をブラウザで表示するプロジェクトです。
+GPM DPRが観測した降水の立体構造を、3Dの地図上に表示するWebアプリです。
 
 > Interactive 3D visualization of precipitation observed by the GPM Dual-frequency Precipitation Radar (DPR), built with MapLibre GL JS, Three.js and Zarr.
 
