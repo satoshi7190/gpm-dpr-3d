@@ -1,5 +1,6 @@
 import type { ErrorEvent, Map } from 'maplibre-gl'
 import { fadeInLayer, fadeOutAndRemove } from './layer-fade'
+import { fetchWithRetry } from '../data/retry'
 
 /** 次の事例の雲が読み終わらなくても、前の雲を消すまでの時間 */
 const CLOUD_WAIT_MS = 8000
@@ -34,7 +35,7 @@ export interface CloudManifest {
 
 export async function loadCloudManifest(signal: AbortSignal, path: string): Promise<CloudManifest> {
     const baseUrl = new URL(path, document.baseURI)
-    const response = await fetch(new URL('manifest.json', baseUrl), { signal })
+    const response = await fetchWithRetry(new URL('manifest.json', baseUrl), signal)
     if (response.status === 404 || response.headers.get('content-type')?.includes('text/html'))
         throw new Error('この観測日の雲データはまだ登録されていません。')
     if (!response.ok)

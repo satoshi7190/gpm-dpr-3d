@@ -1,5 +1,6 @@
 import type { ErrorEvent, ExpressionSpecification, Map } from 'maplibre-gl'
 import { fadeInLayer, fadeOutAndRemove, LAYER_FADE_MS, removeIfFading } from './layer-fade'
+import { fetchWithRetry } from '../data/retry'
 
 interface GsmapFrame {
     id: string
@@ -52,7 +53,7 @@ function rainColors(min: number, max: number): ExpressionSpecification {
 
 export async function loadGsmapManifest(signal: AbortSignal, path: string): Promise<GsmapManifest> {
     const baseUrl = new URL(path, document.baseURI)
-    const response = await fetch(new URL('manifest.json', baseUrl), { signal })
+    const response = await fetchWithRetry(new URL('manifest.json', baseUrl), signal)
     if (response.status === 404 || response.headers.get('content-type')?.includes('text/html'))
         throw new Error('この観測日の全球降水データはまだ登録されていません。')
     if (!response.ok) throw new Error(`GSMaPの観測情報を取得できませんでした (${response.status})`)
