@@ -603,6 +603,23 @@ html[data-layout='mobile']
         opacity: 0;
     }
 }
+/*
+ * スマホ版では浮き上がらせず、その場でフェードだけする。
+ * 上の速さだと最初の一瞬でほぼ見え切ってしまうので、長めにして均等に近い変化にする
+ */
+html[data-layout='mobile'] :is(#layer-panel, #about-dialog),
+html[data-layout='mobile'] #about-dialog::backdrop {
+    transition-duration: 300ms;
+    transition-timing-function: ease-in-out;
+}
+html[data-layout='mobile'] :is(#layer-panel, #about-dialog) {
+    translate: none;
+}
+/* 背景ぼかしはフェードの間の描画が重いので使わず、色を濃くして補う */
+html[data-layout='mobile'] #about-dialog {
+    backdrop-filter: none;
+    background: #101c2bf2;
+}
 @media (prefers-reduced-motion: reduce) {
     #layer-panel,
     #about-dialog,
