@@ -30,7 +30,7 @@ python/                  # データ変換。uvで管理
 
 Pythonの環境は[uv](https://docs.astral.sh/uv/)で管理しています。コマンドは `python/` で実行します。
 
-DPRの元データはG-Portalの **GPM → DPR → LEVEL2 → DPR L2 降水量** から取得し、`data/raw/dpr/{YYYYMMDD}/` に設置します。
+DPRの元データはG-Portalの **GPM → DPR → LEVEL2 → DPR L2 降水量** から取得し、`data/raw/dpr/{YYYYMMDD}/` に置きます。
 
 ```sh
 cd python

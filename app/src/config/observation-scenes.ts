@@ -33,7 +33,7 @@ const scenes = {
             bearing: -21.6,
             pitch: 52,
         },
-        note: '台風2号が梅雨前線を刺激し、静岡県で線状降水帯が続いた日に、富士山の真上を通った観測です。',
+        note: '台風2号が梅雨前線を刺激し、静岡県で線状降水帯が続いた日に、衛星が富士山の真上を通ったときの観測です。',
         gsmapPath: 'data/fuji-20230602/gsmap/',
         gsmapTime: '2023-06-02T04:26:00Z',
         cloudPath: 'data/fuji-20230602/mergir/',
