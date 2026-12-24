@@ -88,7 +88,7 @@ DPRが通過した時刻にもっとも近い1時刻分を表示します。1フ
 
 ### 雲の立体表示
 
-赤外輝度温度から雲頂の高さを見積もり、全球の雲を立体で描きます。変換処理は [merg_to_cloud_relief.py](python/scripts/merg_to_cloud_relief.py) にあります。配信先は `app/public/data/{事例}/cloud-relief.zarr/` です。
+赤外輝度温度から雲頂の高さを見積もり、全球の雲を立体で描画します。変換処理は [merg_to_cloud_relief.py](python/scripts/merg_to_cloud_relief.py) にあります。配信先は `app/public/data/{事例}/cloud-relief.zarr/` です。
 
 - 雲頂の高さは、地表の温度と輝度温度の差を、標準大気の気温減率 6.5 K/km で割って求めます
 - 地表の温度は緯度だけで決まる目安の値で、赤道で300 K、南北60度で約280 Kです。地表の温度より15 K以上冷たい画素を雲とみなします
