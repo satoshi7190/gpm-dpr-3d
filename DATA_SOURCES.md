@@ -20,13 +20,13 @@ Web表示に使っているデータの取得元をまとめています。日�
 
 | 事例                   | `scene`              | 表示の中心をDPRが通過した時刻 | 元ファイル                                         | 観測事例の紹介                                                                                                                             |
 | ---------------------- | -------------------- | ----------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| 梅雨前線・静岡         | `fuji-20230602`      | 2023-06-02 04:26              | `GPMCOR_DPR_2306020353_0526_052606_L2S_DD2_07A.h5` |                                                                                                                                            |
-| 台風11号・先島諸島     | `hinnamnor-20220903` | 2022-09-03 22:44              | `GPMCOR_DPR_2209032142_2315_048385_L2S_DD2_07A.h5` | [JAXA・台風第11号の観測](https://earth.jaxa.jp/ja/earthview/2022/10/21/7342/index.html)                                                    |
+| 梅雨前線・静岡         | `fuji-20230602`      | 2023-06-02 04:27              | `GPMCOR_DPR_2306020353_0526_052606_L2S_DD2_07A.h5` |                                                                                                                                            |
+| 台風11号・先島諸島     | `hinnamnor-20220903` | 2022-09-03 22:45              | `GPMCOR_DPR_2209032142_2315_048385_L2S_DD2_07A.h5` | [JAXA・台風第11号の観測](https://earth.jaxa.jp/ja/earthview/2022/10/21/7342/index.html)                                                    |
 | ハリケーン・ルイジアナ | `ida-20210829`       | 2021-08-29 15:13              | `GPMCOR_DPR_2108291441_1614_042624_L2S_DD2_07A.h5` | [NASA SVS・Hurricane Ida's Eye](https://svs.gsfc.nasa.gov/4933)                                                                            |
 | 7月豪雨・九州          | `kyushu-20200705`    | 2020-07-05 03:40              | `GPMCOR_DPR_2007050307_0440_036083_L2S_DD2_07A.h5` | [JAXA・九州地方の線状降水帯の観測](https://earth.jaxa.jp/ja/earthview/2020/07/07/2958/)                                                    |
 | 雷雨・アメリカ中南部   | `arkansas-20180224`  | 2018-02-24 16:10              | `GPMCOR_DPR_1802241510_1643_022682_L2S_DD2_07A.h5` | [NASA GPM・Severe Midwest Storms Probed By GPM Satellite](https://gpm.nasa.gov/extreme-weather/severe-midwest-storms-probed-gpm-satellite) |
-| 冬の嵐・アメリカ北東部 | `blizzard-20160123`  | 2016-01-23 12:39              | `GPMCOR_DPR_1601231203_1336_010811_L2S_DD2_07A.h5` | [NASA GPM・Storm Brings Heavy Precip. to Northeast](https://gpm.nasa.gov/applications/weather/storm-brings-heavy-precip-northeast)         |
-| 筋状の雪雲・日本海     | `japansea-20141202`  | 2014-12-02 09:54              | `GPMCOR_DPR_1412020856_1028_004321_L2S_DD2_07A.h5` | [JAXA GPM 資料ページ](https://www.eorc.jaxa.jp/GPM/materials.html)                                                                         |
+| 冬の嵐・アメリカ北東部 | `blizzard-20160123`  | 2016-01-23 12:38              | `GPMCOR_DPR_1601231203_1336_010811_L2S_DD2_07A.h5` | [NASA GPM・Storm Brings Heavy Precip. to Northeast](https://gpm.nasa.gov/applications/weather/storm-brings-heavy-precip-northeast)         |
+| 筋状の雪雲・日本海     | `japansea-20141202`  | 2014-12-02 09:55              | `GPMCOR_DPR_1412020856_1028_004321_L2S_DD2_07A.h5` | [JAXA GPM 資料ページ](https://www.eorc.jaxa.jp/GPM/materials.html)                                                                         |
 
 台風とハリケーンの中心は、表示用に独自に決めた位置です。公式の中心位置は、各気象機関の発表を参照してください。
 

@@ -37,7 +37,7 @@ const scenes = {
         },
         note: '台風2号が梅雨前線を刺激し、静岡県で線状降水帯が続いた日に、衛星が富士山の真上を通ったときの観測です。',
         gsmapPath: 'data/fuji-20230602/gsmap/',
-        gsmapTime: '2023-06-02T04:26:00Z',
+        gsmapTime: '2023-06-02T04:27:00Z',
         cloudPath: 'data/fuji-20230602/mergir/',
         cloudTime: '2023-06-02T04:30:00Z',
         cloudReliefPath: 'data/fuji-20230602/cloud-relief.zarr/',
@@ -117,7 +117,7 @@ const scenes = {
     },
     'blizzard-20160123': {
         label: '冬の嵐・アメリカ北東部',
-        date: '2016年1月23日 21:39頃',
+        date: '2016年1月23日 21:38頃',
         icon: 'snow',
         camera: {
             center: [-72.452, 39.205] as [number, number],
@@ -127,7 +127,7 @@ const scenes = {
         },
         note: 'ニュージャージー州の沖合で、陸側の雪と沖合の雨の境目を捉えた観測です。',
         gsmapPath: 'data/blizzard-20160123/gsmap/',
-        gsmapTime: '2016-01-23T12:39:00Z',
+        gsmapTime: '2016-01-23T12:38:00Z',
         cloudPath: 'data/blizzard-20160123/mergir/',
         cloudTime: '2016-01-23T12:30:00Z',
         cloudReliefPath: 'data/blizzard-20160123/cloud-relief.zarr/',
@@ -135,7 +135,7 @@ const scenes = {
     },
     'japansea-20141202': {
         label: '筋状の雪雲・日本海',
-        date: '2014年12月2日 18:54頃',
+        date: '2014年12月2日 18:55頃',
         icon: 'snow',
         // 筋が西北西から東南東へ並ぶので、南から見下ろす
         camera: {
@@ -146,7 +146,7 @@ const scenes = {
         },
         note: '冬型の気圧配置で、日本海の上に筋状に並んだ雪雲を捉えた観測です。',
         gsmapPath: 'data/japansea-20141202/gsmap/',
-        gsmapTime: '2014-12-02T09:54:00Z',
+        gsmapTime: '2014-12-02T09:55:00Z',
         cloudPath: 'data/japansea-20141202/mergir/',
         cloudTime: '2014-12-02T09:30:00Z',
         cloudReliefPath: 'data/japansea-20141202/cloud-relief.zarr/',
