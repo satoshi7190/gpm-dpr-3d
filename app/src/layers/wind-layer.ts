@@ -272,7 +272,6 @@ export function createWindLayer(
         // 観測範囲の線や案内より下、地図のすぐ上に置く
         map.getCanvas().after(canvas)
         time.textContent = `${grid.time.slice(0, 10)} ${grid.time.slice(11, 16)} UTC`
-        toggle.disabled = false
         apply()
     }
 
@@ -293,15 +292,26 @@ export function createWindLayer(
         },
         { once: true },
     )
-    loadWind(path, signal)
-        .then((grid) => {
-            if (!signal.aborted) start(grid)
-        })
-        .catch((reason: unknown) => {
-            if (signal.aborted) return
-            console.error('風を表示できませんでした', reason)
-            error.textContent = '風を表示できませんでした。'
-        })
+    // データは、最初にオンにしたときに読み込む。失敗したときは、もう一度オンにすると読み直す
+    let loading = false
+    function load() {
+        if (loading || gl || !toggle.checked) return
+        loading = true
+        error.textContent = ''
+        loadWind(path, signal)
+            .then((grid) => {
+                if (!signal.aborted) start(grid)
+            })
+            .catch((reason: unknown) => {
+                if (signal.aborted) return
+                console.error('風を表示できませんでした', reason)
+                error.textContent = '風を表示できませんでした。'
+            })
+            .finally(() => (loading = false))
+    }
+    toggle.addEventListener('change', load, { signal })
+    toggle.disabled = false
+    load()
     return {
         /** 事例の切り替えで地球を黒く沈めている間だけ、フェードで消しておく */
         setShown(next: boolean) {
