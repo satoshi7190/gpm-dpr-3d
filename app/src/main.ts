@@ -377,6 +377,17 @@ const FLIGHT_HOLD = 0.5
 const FLIGHT_BRAKE = 0.15
 // 待ち終わってから、もとの速さに戻るまでの時間
 const FLIGHT_RESUME_MS = 400
+// 飛んでいる間、地図に渡さない操作。pointermove は観測帯の面のホバー表示を止めるために含める
+const FLIGHT_BLOCKED_EVENTS = [
+    'pointerdown',
+    'pointermove',
+    'mousedown',
+    'click',
+    'dblclick',
+    'touchstart',
+    'touchmove',
+    'wheel',
+] as const
 
 /**
  * 事例の切り替えで、地球全体が見えるところまで引きながら次の事例へ寄る。
@@ -423,12 +434,17 @@ function flyAcrossGlobe(
             last = performance.now(),
             clockTurned = false,
             approached = false
-        // パネルのボタンを押しても止めず、地図そのものを触ったときだけ止める
+        // 地図と観測帯のクリック・ドラッグ・ホイールは、飛び終わるまで受け付けない。
+        // キャンバスや MapLibre に届く前に止める
         const surface = target.getCanvasContainer()
+        const block = (event: Event) => {
+            event.stopImmediatePropagation()
+            // トラックパッドのピンチで、地図の代わりにページが拡大されるのを防ぐ
+            if (event.type === 'wheel') event.preventDefault()
+        }
         const release = () => {
             cancelAnimationFrame(frame)
-            surface.removeEventListener('pointerdown', stop, true)
-            surface.removeEventListener('wheel', stop, true)
+            for (const type of FLIGHT_BLOCKED_EVENTS) surface.removeEventListener(type, block, true)
             signal.removeEventListener('abort', interrupt)
         }
         // 別の事例が選ばれたら、止まったとは伝えずに、次の飛行へそのまま引き継ぐ
@@ -443,9 +459,8 @@ function flyAcrossGlobe(
             target.jumpTo({})
             resolve()
         }
-        // 地図を触ったら、そこで飛ぶのをやめて操作を優先する
-        surface.addEventListener('pointerdown', stop, { capture: true, passive: true })
-        surface.addEventListener('wheel', stop, { capture: true, passive: true })
+        for (const type of FLIGHT_BLOCKED_EVENTS)
+            surface.addEventListener(type, block, { capture: true, passive: type !== 'wheel' })
         const step = (now: number) => {
             // 重い処理で描画が止まったあとも、その分を飛ばさず続きから動かす
             const elapsed = Math.max(0, Math.min(100, now - last))
@@ -845,7 +860,7 @@ async function initializeMap() {
                 clippingController.abort()
                 layer!.destroy()
                 layer = nextLayer
-                // 地図を触って飛行が先に終わっていれば、飛んでいないものとして扱う
+                // 動きを減らす設定などで飛行が先に終わっていれば、飛んでいないものとして扱う
                 if (flying) layer.setFlying(true, true)
                 // 次の事例の観測帯は、軌道に沿って出しながら面を水色で塗る
                 layer.setRoofFill(earthDark)

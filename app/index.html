@@ -151,8 +151,9 @@
                 過去の観測データを、高さを強調して表示しています。<br />見やすく加工しているため、解析や引用には配布元の元データを使ってください。
             </p>
         </div>
+        <!-- 操作部品は absolute で置くので、relative で基準にして、はみ出した分を overflow-hidden で切る -->
         <main
-            class="m-0 h-full w-full overflow-hidden transition-opacity duration-900 ease-in-out in-data-[startup=pending]:pointer-events-none in-data-[startup=pending]:invisible in-data-[startup=pending]:opacity-0 motion-reduce:transition-none"
+            class="relative m-0 h-full w-full overflow-hidden transition-opacity duration-900 ease-in-out in-data-[startup=pending]:pointer-events-none in-data-[startup=pending]:invisible in-data-[startup=pending]:opacity-0 motion-reduce:transition-none"
             id="app"
             aria-label="GPM 地図ビューアー"
         >
@@ -171,7 +172,8 @@
                 class="pointer-events-none absolute inset-0 box-border grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] gap-4 p-5 pr-3 pb-[calc(30px_+_env(safe-area-inset-bottom))] max-sm:gap-2.5 max-sm:px-2.5 max-sm:pt-2.5 max-sm:pb-[calc(56px_+_env(safe-area-inset-bottom))]"
             >
                 <div
-                    class="col-start-2 row-start-1 flex max-h-full min-h-0 flex-col items-center gap-4 self-stretch overflow-y-auto"
+                    data-flight-hide
+                    class="col-start-2 row-start-1 flex max-h-full min-h-0 [scrollbar-width:none] flex-col items-center gap-4 self-stretch overflow-y-auto [&::-webkit-scrollbar]:hidden"
                 >
                     <nav
                         class="pointer-events-auto flex flex-col items-center gap-2"
@@ -296,6 +298,7 @@
                     class="pointer-events-none col-start-1 row-start-2 flex min-w-0 items-end gap-4 max-sm:flex-col max-sm:items-stretch max-sm:gap-2.5"
                 >
                     <aside
+                        data-flight-sink
                         class="pointer-events-auto mx-auto box-border w-[520px] max-w-full min-w-0 rounded-lg px-3.5 py-3 max-sm:mx-0"
                         aria-labelledby="legend-title"
                     >
@@ -525,6 +528,7 @@
                 </div>
                 <!-- 全球降水と雲の切り替えは、右下のレイヤーアイコンから開く -->
                 <div
+                    data-flight-hide
                     class="relative col-start-2 row-start-2 mb-2 flex flex-col items-center gap-2 self-end justify-self-center"
                 >
                     <section
@@ -780,12 +784,20 @@
             >
                 <!-- 左にコンパス、右にレイヤーと情報のボタン。レイヤーのパネルはボタンの上に開く -->
                 <div class="flex items-end justify-between px-3 pb-2">
-                    <div data-mobile-slot="compass"></div>
-                    <div class="relative flex gap-2" data-mobile-slot="layers"></div>
+                    <div data-mobile-slot="compass" data-flight-sink></div>
+                    <div
+                        class="relative flex gap-2"
+                        data-mobile-slot="layers"
+                        data-flight-sink
+                    ></div>
                 </div>
                 <div class="flex h-5 items-center px-3" data-mobile-slot="time"></div>
                 <!-- DPRの凡例と変数の切り替え -->
-                <div class="pointer-events-auto px-3" data-mobile-slot="legend"></div>
+                <div
+                    class="pointer-events-auto px-3"
+                    data-mobile-slot="legend"
+                    data-flight-sink
+                ></div>
                 <div class="pointer-events-auto" data-mobile-slot="attribution"></div>
             </div>
             <p
@@ -1256,6 +1268,7 @@
             <p
                 class="absolute bottom-[max(0px,env(safe-area-inset-bottom))] left-[max(0px,env(safe-area-inset-left))] m-0 px-2 py-1 text-[13px] leading-[1.5] whitespace-nowrap text-[#94a3b8] tabular-nums empty:hidden"
                 id="observation"
+                data-flight-sink
             ></p>
             <footer
                 id="attribution"

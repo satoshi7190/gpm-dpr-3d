@@ -43,6 +43,14 @@ export function prepareHeightIntro(
             (event) => {
                 // 事例を選び直す操作では、演出を飛ばして降水を一度に出さない。続きは切り替えの処理に任せる
                 if (event.target instanceof Element && event.target.closest('#scene-panel')) return
+                // 事例の切り替えで飛んでいる間は、地図のクリックとホイールを無効にしているので演出も続ける
+                if (
+                    type !== 'keydown' &&
+                    document.documentElement.hasAttribute('data-flying') &&
+                    event.target instanceof Element &&
+                    event.target.closest('#maplibre-container')
+                )
+                    return
                 stop()
             },
             { signal, capture: true, passive: true },
