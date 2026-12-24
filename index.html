@@ -1,0 +1,1428 @@
+<!doctype html>
+<html
+    class="m-0 h-full w-full overflow-hidden bg-black font-sans text-[#f3f4f6] [font-synthesis:none]"
+    lang="ja"
+>
+    <head>
+      <meta property="og:image" content="https://satoshi7190.github.io/gpm-dpr-3d/ogp.png">
+      <meta name="twitter:image" content="https://satoshi7190.github.io/gpm-dpr-3d/ogp.png">
+      <meta property="og:url" content="https://satoshi7190.github.io/gpm-dpr-3d/">
+      <link rel="canonical" href="https://satoshi7190.github.io/gpm-dpr-3d/">
+
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <!-- 画面の文字のフォント。最初の表示を待たせないよう、裏で読み込んでから適用する -->
+        <link
+            href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600&display=swap"
+            rel="stylesheet"
+            media="print"
+            onload="this.media = 'all'"
+        />
+        <!-- モジュールの取得中にも読み込み画面を出すため、HTMLから直接読み込む。 -->
+        <script>
+            // アプリを読み込む前から演出を出し、遅れたときは手動で抜けられるようにする。
+            document.documentElement.dataset.startup = 'pending'
+            window.setTimeout(() => {
+                if (document.documentElement.dataset.startup !== 'pending') return
+                document.getElementById('startup-status').textContent =
+                    '読み込みに時間がかかっています。接続状況をご確認ください。'
+                const button = document.getElementById('startup-continue')
+                button.hidden = false
+                button.addEventListener(
+                    'click',
+                    () => delete document.documentElement.dataset.startup,
+                    { once: true },
+                )
+            }, 8000)
+        </script>
+        <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+        <!-- スマホのホーム画面に追加したときのアイコンと名前。オフライン用の仕組みは入れていない -->
+        <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+        <link rel="manifest" href="./manifest.webmanifest" />
+        <meta name="apple-mobile-web-app-title" content="GPM DPR 3D" />
+        <title>GPM DPR 3D｜降水の三次元分布図</title>
+        <meta
+            name="description"
+            content="GPM主衛星の二周波降水レーダ（DPR）が観測した降水の立体構造を、3Dの地図上に表示するWebアプリです。"
+        />
+        <meta name="theme-color" content="#101c2b" />
+        <meta property="og:type" content="website" />
+        <meta property="og:locale" content="ja_JP" />
+        <meta property="og:site_name" content="GPM DPR 3D" />
+        <meta property="og:title" content="GPM DPR 3D｜降水の三次元分布図" />
+        <meta
+            property="og:description"
+            content="GPM主衛星の二周波降水レーダ（DPR）が観測した降水の立体構造を、3Dの地図上に表示するWebアプリです。"
+        />
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta
+            property="og:image:alt"
+            content="2022年台風11号を捉えたGPM DPRの降水強度を、台湾の東の海上に立体で表示した画像。"
+        />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta
+            name="twitter:image:alt"
+            content="2022年台風11号を捉えたGPM DPRの降水強度を、台湾の東の海上に立体で表示した画像。"
+        />
+        <meta name="twitter:title" content="GPM DPR 3D｜降水の三次元分布図" />
+        <meta
+            name="twitter:description"
+            content="GPM主衛星の二周波降水レーダ（DPR）が観測した降水の立体構造を、3Dの地図上に表示するWebアプリです。"
+        />
+        <!-- 検索エンジン向けの構造化データ。公開先のURLを使う url と image は、ビルド時に vite.config.ts が足す -->
+        <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"GPM DPR 3D","alternateName":"降水の三次元分布図","description":"GPM主衛星の二周波降水レーダ（DPR）が観測した降水の立体構造を、3Dの地図上に表示するWebアプリです。","inLanguage":"ja","applicationCategory":"EducationalApplication","operatingSystem":"Web","browserRequirements":"JavaScriptとWebGL2に対応したブラウザが必要です。","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"author":{"@type":"Person","name":"satoshi7190","url":"https://github.com/satoshi7190"},"url":"https://satoshi7190.github.io/gpm-dpr-3d/","image":"https://satoshi7190.github.io/gpm-dpr-3d/ogp.png"}</script>
+      <script type="module" crossorigin src="./assets/main-BckvJYWs.js"></script>
+      <link rel="stylesheet" crossorigin href="./assets/main-UzGsoV9m.css">
+    </head>
+    <body class="m-0 h-full w-full overflow-hidden">
+        <div
+            class="pointer-events-none invisible fixed inset-0 z-100 box-border grid place-items-center overflow-x-hidden overflow-y-auto bg-[#020617] px-5 py-7 text-center text-[#e0f2fe] opacity-0 [transition:opacity_900ms_ease-in-out,visibility_0s_linear_900ms] in-data-[startup=pending]:pointer-events-auto in-data-[startup=pending]:visible in-data-[startup=pending]:opacity-100 in-data-[startup=pending]:delay-0 motion-reduce:transition-none"
+            id="startup-screen"
+            aria-label="観測マップを準備しています"
+        >
+            <!-- 画面の上下の中央に、画面の幅いっぱいの細い線を引く -->
+            <div
+                class="pointer-events-none absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-[#7dd3fc40]"
+                aria-hidden="true"
+            ></div>
+            <!-- 細い線の上に重ねる、太く光る線。進み具合に合わせて中央から左右へ伸ばす。
+                 幅は startup-progress.ts が書き換える。両端には短い縦の目印を付ける -->
+            <div
+                class="pointer-events-none absolute top-1/2 left-1/2 h-[3px] w-0 -translate-x-1/2 -translate-y-1/2 bg-[#7dd3fc] shadow-[0_0_6px_#38bdf8,0_0_16px_#38bdf899] before:absolute before:top-1/2 before:left-0 before:h-[11px] before:w-px before:-translate-x-[3px] before:-translate-y-1/2 before:bg-[#e0f2fe] before:shadow-[0_0_6px_#38bdf8] before:content-[''] after:absolute after:top-1/2 after:right-0 after:h-[11px] after:w-px after:translate-x-[3px] after:-translate-y-1/2 after:bg-[#e0f2fe] after:shadow-[0_0_6px_#38bdf8] after:content-['']"
+                id="startup-bar"
+                aria-hidden="true"
+            ></div>
+            <!-- 読み込みの進み具合の数字。中央の線のすぐ上に置く。数字と線は startup-progress.ts が書き換える -->
+            <p
+                class="pointer-events-none absolute inset-x-0 bottom-[calc(50%_+_16px)] m-0 flex justify-center text-[28px] leading-none font-light tracking-[0.08em] text-[#e0f2fe] tabular-nums [text-shadow:0_0_14px_#38bdf880,0_0_2px_#7dd3fc]"
+                id="startup-percent"
+                aria-hidden="true"
+            >
+                <!-- 日時の表示とそろえ、数字の上に細い走査線を重ねる -->
+                <span
+                    class="relative px-2 py-1 before:pointer-events-none before:absolute before:inset-0 before:bg-[repeating-linear-gradient(to_bottom,#0206172e_0_1px,transparent_1px_3px)] before:content-['']"
+                    id="startup-percent-text"
+                    >0%</span
+                >
+            </p>
+            <!-- 状況の文とボタンは、中央の線の下に置く。自身の高さの半分と余白の分だけ下げる -->
+            <div class="w-[min(100%,360px)] translate-y-[calc(50%_+_12px)]">
+                <p
+                    class="m-0 min-h-[1.7em] text-[12px] leading-[1.7] text-[#9bb6c4]"
+                    id="startup-status"
+                    role="status"
+                    aria-live="polite"
+                    aria-atomic="true"
+                >
+                    読み込み中
+                </p>
+                <button
+                    class="mx-0 mt-3 mb-0 cursor-pointer rounded-[4px] border border-solid border-[#365362] bg-transparent px-3.5 py-2 text-[12px] leading-[inherit] text-[#c5e8f4] hover:bg-[#102532] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7dd3fc] focus-visible:outline-solid"
+                    id="startup-continue"
+                    type="button"
+                    hidden
+                >
+                    地図画面を表示
+                </button>
+            </div>
+            <!-- 表示についての注意。読み込みを待つ間に読めるよう、画面の下端に小さく置く。
+                 詳しい注意はインフォのダイアログの「表示についての注意」にある -->
+            <p
+                class="pointer-events-none absolute inset-x-0 bottom-0 mx-auto mt-0 mb-0 box-border max-w-[640px] px-5 pb-[max(48px,calc(env(safe-area-inset-bottom)_+_28px))] text-[11px] leading-[1.8] text-[#7d9aab]"
+                id="startup-note"
+            >
+                過去の観測データを、高さを強調して表示しています。<br />見やすく加工しているため、解析や引用には配布元の元データを使ってください。
+            </p>
+        </div>
+        <!-- 操作部品は absolute で置くので、relative で基準にして、はみ出した分を overflow-hidden で切る -->
+        <main
+            class="relative m-0 h-full w-full overflow-hidden transition-opacity duration-900 ease-in-out in-data-[startup=pending]:pointer-events-none in-data-[startup=pending]:invisible in-data-[startup=pending]:opacity-0 motion-reduce:transition-none"
+            id="app"
+            aria-label="GPM 地図ビューアー"
+        >
+            <div
+                class="isolate m-0 h-full w-full overflow-hidden bg-[radial-gradient(ellipse_at_center,#1e3a5f_0%,#0a1725_60%,#020617_100%)] before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:bg-[radial-gradient(ellipse_at_center,#2b5275_0%,#10283c_60%,#050d1c_100%)] before:opacity-0 before:transition-opacity before:duration-180 before:ease-in-out data-clipping-dragging:before:opacity-100 motion-reduce:before:transition-none"
+                id="maplibre-container"
+            ></div>
+            <h1 class="sr-only">GPM DPR 3D｜降水の三次元分布図</h1>
+            <!-- 操作部品を置く上下の端だけを暗くし、背景のない文字を明るい雲の上でも読めるようにする -->
+            <div
+                id="edge-shade"
+                class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,#020617a6_0%,#02061700_26%,#02061700_60%,#020617bf_100%)]"
+                aria-hidden="true"
+            ></div>
+            <div
+                class="pointer-events-none absolute inset-0 box-border grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] gap-4 p-5 pr-3 pb-[calc(30px_+_env(safe-area-inset-bottom))] max-sm:gap-2.5 max-sm:px-2.5 max-sm:pt-2.5 max-sm:pb-[calc(56px_+_env(safe-area-inset-bottom))]"
+            >
+                <div
+                    data-flight-hide
+                    class="col-start-2 row-start-1 flex max-h-full min-h-0 [scrollbar-width:none] flex-col items-center gap-4 self-stretch overflow-y-auto [&::-webkit-scrollbar]:hidden"
+                >
+                    <nav
+                        class="pointer-events-auto flex flex-col items-center gap-2"
+                        aria-label="地図の操作"
+                    >
+                        <!-- 北向きに戻すコンパスは、ズームボタンの上の右上に置く -->
+                        <!-- 針を回すと外接矩形がボタンからはみ出し、列に横スクロールバーが出るので、はみ出した分はボタンの枠で隠す -->
+                        <button
+                            class="grid size-11 cursor-pointer touch-manipulation place-items-center overflow-hidden rounded-full border-0 bg-transparent p-0 text-[#f1f5f9] focus-visible:outline-2 focus-visible:-outline-offset-3 focus-visible:outline-[#7dd3fc] focus-visible:outline-solid enabled:hover:bg-[#ffffff14] enabled:hover:text-[#7dd3fc] disabled:cursor-default disabled:opacity-35"
+                            id="compass"
+                            type="button"
+                            title="北向きに戻す"
+                            aria-label="北向きに戻す"
+                            disabled
+                        >
+                            <svg
+                                id="compass-needle"
+                                class="h-9 w-9 drop-shadow-[0_0_1.5px_#020617e6]"
+                                viewBox="0 0 36 36"
+                                aria-hidden="true"
+                            >
+                                <!-- 背景のない白一色の矢印にし、ホバー時は文字色ごと水色に変える -->
+                                <!-- 明るい雲の上でも見えるよう、縁取りの代わりに暗い影を薄く付ける -->
+                                <text
+                                    x="18"
+                                    y="9"
+                                    text-anchor="middle"
+                                    fill="currentColor"
+                                    font-size="8"
+                                >
+                                    N
+                                </text>
+                                <path d="M18 12 L24 27 L18 23 L12 27 Z" fill="currentColor" />
+                            </svg>
+                        </button>
+                        <!-- 切り替えボタンと同じく、3pxごとに1pxの暗い走査線を重ねる。スマホ版ではピンチで拡大・縮小できるので出さない -->
+                        <div
+                            class="overflow-hidden rounded-full bg-[#ffffff1f] bg-[image:repeating-linear-gradient(to_bottom,#0b172633_0_1px,transparent_1px_3px)] backdrop-blur-md in-data-[layout=mobile]:hidden"
+                        >
+                            <button
+                                class="grid size-11 cursor-pointer touch-manipulation place-items-center border-0 border-b border-solid border-[#ffffff25] bg-transparent p-0 text-[#e2e8f0] focus-visible:outline-2 focus-visible:-outline-offset-3 focus-visible:outline-[#7dd3fc] focus-visible:outline-solid enabled:hover:bg-[#ffffff14] enabled:hover:text-[#7dd3fc] disabled:cursor-default disabled:opacity-35"
+                                id="zoom-in"
+                                type="button"
+                                title="拡大"
+                                aria-label="拡大"
+                                disabled
+                            >
+                                <svg
+                                    class="h-5 w-5"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.75"
+                                    stroke-linecap="round"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M5 12 H19 M12 5 V19" />
+                                </svg>
+                            </button>
+                            <button
+                                class="grid size-11 cursor-pointer touch-manipulation place-items-center border-0 bg-transparent p-0 text-[#e2e8f0] focus-visible:outline-2 focus-visible:-outline-offset-3 focus-visible:outline-[#7dd3fc] focus-visible:outline-solid enabled:hover:bg-[#ffffff14] enabled:hover:text-[#7dd3fc] disabled:cursor-default disabled:opacity-35"
+                                id="zoom-out"
+                                type="button"
+                                title="縮小"
+                                aria-label="縮小"
+                                disabled
+                            >
+                                <svg
+                                    class="h-5 w-5"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.75"
+                                    stroke-linecap="round"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M5 12 H19" />
+                                </svg>
+                            </button>
+                        </div>
+                    </nav>
+                </div>
+                <!-- 観測事例は、画面の左端から出た帯を縦に並べて切り替える。
+                     帯は格子の余白を打ち消して画面の端に付け、説明は選んだ帯の中に出す -->
+                <div
+                    class="pointer-events-none col-start-1 row-start-1 flex w-[420px] max-w-full min-w-0 flex-col self-start"
+                >
+                    <div class="pointer-events-auto -ml-5 max-sm:-ml-2.5" id="scene-panel">
+                        <p class="sr-only" id="observation-scene-label">観測事例</p>
+                        <scene-bands
+                            class="flex flex-col items-start gap-1.5"
+                            id="observation-scene"
+                            aria-labelledby="observation-scene-label"
+                            disabled
+                        ></scene-bands>
+                        <!-- スマホ版だけで使う。今の事例のカードに重ね、押すと一覧を開く -->
+                        <button
+                            class="hidden"
+                            id="scene-list-toggle"
+                            type="button"
+                            aria-label="観測事例の一覧"
+                            aria-controls="observation-scene"
+                            aria-expanded="false"
+                            disabled
+                        >
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M6 9l6 6 6-6" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <!-- 凡例パネルは、下の段の左の列の中央に置く -->
+                <div
+                    class="pointer-events-none col-start-1 row-start-2 flex min-w-0 items-end gap-4 max-sm:flex-col max-sm:items-stretch max-sm:gap-2.5"
+                >
+                    <aside
+                        data-flight-sink
+                        class="pointer-events-auto mx-auto box-border w-[520px] max-w-full min-w-0 rounded-lg px-3.5 py-3 max-sm:mx-0"
+                        aria-labelledby="legend-title"
+                    >
+                        <p
+                            id="dpr-switch-status"
+                            class="mt-0 mb-2 text-[11px] text-[#cbd5e1] empty:hidden"
+                            role="status"
+                        ></p>
+                        <p
+                            class="mt-0 mb-2 text-[11px] text-[#fca5a5] empty:hidden"
+                            id="tile-error"
+                            role="alert"
+                        ></p>
+                        <button
+                            class="mb-2 cursor-pointer rounded-md border-0 bg-[#ffffff14] px-3 py-[7px] text-[#f1f5f9] hover:bg-[#ffffff26] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#7dd3fc] focus-visible:outline-solid"
+                            id="retry-tiles"
+                            type="button"
+                            hidden
+                        >
+                            読み込みを再試行
+                        </button>
+                        <fieldset
+                            class="relative m-0 min-w-0 border-0 p-0 [--rain-max:100%] [--rain-min:0%] disabled:opacity-50"
+                            id="rain-range"
+                            disabled
+                        >
+                            <legend class="sr-only">降水強度の表示範囲</legend>
+                            <!-- 変数名は下のタブで分かるので、見出しは読み上げ用にだけ残し、範囲の値を右に寄せる -->
+                            <div class="flex items-center justify-end gap-2" id="rain-range-header">
+                                <p class="sr-only" id="legend-title">
+                                    降水強度
+                                    <span class="ml-1.5 text-[11px] text-[#cbd5e1]">mm/h</span>
+                                </p>
+                                <output
+                                    class="text-[11px] text-[#e2e8f0] tabular-nums"
+                                    id="rain-range-value"
+                                    for="rain-range-min rain-range-max"
+                                    aria-label="降水強度の選択範囲（mm/h）"
+                                    >—</output
+                                >
+                            </div>
+                            <div
+                                class="relative h-8 cursor-ew-resize touch-none select-none"
+                                id="rain-range-track"
+                            >
+                                <div
+                                    class="pointer-events-none absolute inset-x-0 top-1/2 grid h-[7px] -translate-y-1/2 grid-cols-6 gap-[3px] transition-[filter,opacity] duration-200"
+                                    id="rain-range-colors"
+                                    aria-hidden="true"
+                                >
+                                    <span
+                                        class="rounded-[2px] bg-[linear-gradient(to_right,#3b82f6,#22d3ee)]"
+                                    ></span>
+                                    <span
+                                        class="rounded-[2px] bg-[linear-gradient(to_right,#22d3ee,#4ade80)]"
+                                    ></span>
+                                    <span
+                                        class="rounded-[2px] bg-[linear-gradient(to_right,#4ade80,#facc45)]"
+                                    ></span>
+                                    <span
+                                        class="rounded-[2px] bg-[linear-gradient(to_right,#facc45,#fa7317)]"
+                                    ></span>
+                                    <span
+                                        class="rounded-[2px] bg-[linear-gradient(to_right,#fa7317,#f04545)]"
+                                    ></span>
+                                    <span class="rounded-[2px] bg-[#f04545]"></span>
+                                </div>
+                                <div
+                                    class="pointer-events-none absolute top-1/2 left-0 h-[7px] w-[var(--rain-min)] -translate-y-1/2 bg-[#101c2bcc]"
+                                    aria-hidden="true"
+                                ></div>
+                                <div
+                                    class="pointer-events-none absolute top-1/2 right-0 h-[7px] w-[calc(100%_-_var(--rain-max))] -translate-y-1/2 bg-[#101c2bcc]"
+                                    aria-hidden="true"
+                                ></div>
+                                <button
+                                    class="group absolute inset-y-0 left-[var(--rain-min)] m-0 grid w-6 -translate-x-1/2 cursor-ew-resize touch-none place-items-center rounded-full border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#7dd3fc] focus-visible:outline-solid"
+                                    id="rain-range-min"
+                                    type="button"
+                                    role="slider"
+                                    aria-label="降水強度の下限"
+                                    aria-orientation="horizontal"
+                                    aria-valuemin="0"
+                                    aria-valuemax="167"
+                                    aria-valuenow="0"
+                                >
+                                    <span
+                                        class="mx-auto block h-5 w-1.5 rounded-full bg-[#f8fafc] shadow-[0_0_0_1px_#0f172a,0_1px_4px_#0008] group-hover:bg-[#7dd3fc] group-focus-visible:bg-[#7dd3fc]"
+                                        aria-hidden="true"
+                                    ></span>
+                                </button>
+                                <button
+                                    class="group absolute inset-y-0 left-[var(--rain-max)] m-0 grid w-6 -translate-x-1/2 cursor-ew-resize touch-none place-items-center rounded-full border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#7dd3fc] focus-visible:outline-solid"
+                                    id="rain-range-max"
+                                    type="button"
+                                    role="slider"
+                                    aria-label="降水強度の上限"
+                                    aria-orientation="horizontal"
+                                    aria-valuemin="0"
+                                    aria-valuemax="167"
+                                    aria-valuenow="167"
+                                >
+                                    <span
+                                        class="mx-auto block h-5 w-1.5 rounded-full bg-[#f8fafc] shadow-[0_0_0_1px_#0f172a,0_1px_4px_#0008] group-hover:bg-[#7dd3fc] group-focus-visible:bg-[#7dd3fc]"
+                                        aria-hidden="true"
+                                    ></span>
+                                </button>
+                            </div>
+                            <div
+                                id="range-labels"
+                                class="grid grid-cols-6 gap-[3px] text-center text-[10px] leading-[14px]"
+                                aria-hidden="true"
+                            >
+                                <span>0–2</span>
+                                <span>2–5</span>
+                                <span>5–10</span>
+                                <span>10–20</span>
+                                <span>20–50</span>
+                                <span>50–167</span>
+                            </div>
+                            <!-- 雨と雪・降水タイプの表示のときだけ、範囲のスライダーの代わりに出す区分の切り替え。
+                                 見た目はレイヤーパネルの丸いチェックボックスと同じで、入れると区分の色で光る。
+                                 名前と色は precipitation-range.ts が CATEGORIES に合わせて書き換える -->
+                            <!-- 欄の高さが変わって下のタブが動かないよう、見えなくしたスライダーの上に重ねる。
+                                 hidden で消せるよう、外側の要素には表示方法のクラスを付けない -->
+                            <div class="absolute inset-0" id="phase-legend" hidden>
+                                <div
+                                    class="flex h-full items-center justify-center gap-5 text-[12px] leading-[18px] text-[#e2e8f0]"
+                                    role="group"
+                                    aria-label="表示する降水の種類"
+                                >
+                                    <label
+                                        class="flex cursor-pointer items-center gap-1.5"
+                                        style="--category-color: #3b82f6"
+                                    >
+                                        <input
+                                            class="m-0 size-3 shrink-0 cursor-pointer appearance-none rounded-full bg-[#334155] shadow-[inset_0_1px_2px_#000a] transition-[background-color,box-shadow] duration-200 checked:bg-(--category-color) checked:shadow-[0_0_4px_var(--category-color),0_0_10px_var(--category-color)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7dd3fc] focus-visible:outline-solid"
+                                            type="checkbox"
+                                            name="phase-visible"
+                                            value="rain"
+                                            checked
+                                        /><span data-category-label>雨</span>
+                                    </label>
+                                    <label
+                                        class="flex cursor-pointer items-center gap-1.5"
+                                        style="--category-color: #c084fc"
+                                    >
+                                        <input
+                                            class="m-0 size-3 shrink-0 cursor-pointer appearance-none rounded-full bg-[#334155] shadow-[inset_0_1px_2px_#000a] transition-[background-color,box-shadow] duration-200 checked:bg-(--category-color) checked:shadow-[0_0_4px_var(--category-color),0_0_10px_var(--category-color)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7dd3fc] focus-visible:outline-solid"
+                                            type="checkbox"
+                                            name="phase-visible"
+                                            value="mixed"
+                                            checked
+                                        /><span data-category-label>みぞれ</span>
+                                    </label>
+                                    <label
+                                        class="flex cursor-pointer items-center gap-1.5"
+                                        style="--category-color: #f1f5f9"
+                                    >
+                                        <input
+                                            class="m-0 size-3 shrink-0 cursor-pointer appearance-none rounded-full bg-[#334155] shadow-[inset_0_1px_2px_#000a] transition-[background-color,box-shadow] duration-200 checked:bg-(--category-color) checked:shadow-[0_0_4px_var(--category-color),0_0_10px_var(--category-color)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7dd3fc] focus-visible:outline-solid"
+                                            type="checkbox"
+                                            name="phase-visible"
+                                            value="snow"
+                                            checked
+                                        /><span data-category-label>雪</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </fieldset>
+                        <div class="mt-3" id="dpr-variable-group">
+                            <!-- 見出しは画面に出さず、読み上げ用の名前としてだけ残す -->
+                            <p class="sr-only" id="dpr-variable-label">DPRの表示</p>
+                            <segmented-control
+                                class="flex gap-1 rounded-full bg-[#ffffff14] p-0.5"
+                                id="dpr-variable"
+                                aria-labelledby="dpr-variable-label"
+                                disabled
+                            >
+                                <option
+                                    value="precipRate"
+                                    data-description="レーダの観測から推定した、1時間あたりに降る雨や雪の量です。雪は融かした水の量に換算しています。"
+                                >
+                                    降水強度
+                                </option>
+                                <option
+                                    value="precipType"
+                                    data-description="レーダの観測から推定した降水タイプです。積乱雲のような背の高い雲から降る激しい対流性の雨と、層になった雲から降る穏やかな層状性の雨に分けて表示します。"
+                                >
+                                    降水タイプ
+                                </option>
+                                <option
+                                    value="phase"
+                                    data-description="レーダの観測から推定した、降水粒子が雨か雪かの区別です。雨と雪が混じったみぞれは、その間の色で表示します。"
+                                >
+                                    雨と雪
+                                </option>
+                            </segmented-control>
+                        </div>
+                        <fieldset
+                            class="m-0 mt-5 min-w-0 border-0 p-0 disabled:opacity-50 in-data-[layout=mobile]:mt-0 in-data-[layout=mobile]:mb-3"
+                            id="display-controls"
+                            disabled
+                        >
+                            <legend class="sr-only">不透明度</legend>
+                            <!-- 見出し・スライダー・値を横一列に並べる。値の幅は固定し、桁が変わってもスライダーを動かさない -->
+                            <div class="flex min-w-0 items-center gap-3 text-[12px] leading-[18px]">
+                                <label class="shrink-0" for="opacity">不透明度</label>
+                                <input
+                                    class="fill-slider lamp-slider m-0 block h-4 min-w-0 flex-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#7dd3fc] focus-visible:outline-solid"
+                                    id="opacity"
+                                    type="range"
+                                    min="5"
+                                    max="100"
+                                    step="1"
+                                    value="30"
+                                />
+                                <output
+                                    class="w-9 shrink-0 text-right text-[#7dd3fc] tabular-nums"
+                                    id="opacity-value"
+                                    for="opacity"
+                                    >30%</output
+                                >
+                            </div>
+                        </fieldset>
+                    </aside>
+                </div>
+                <!-- 全球降水と雲の切り替えは、右下のレイヤーアイコンから開く -->
+                <div
+                    data-flight-hide
+                    class="relative col-start-2 row-start-2 mb-2 flex flex-col items-center gap-2 self-end justify-self-center"
+                >
+                    <section
+                        class="pointer-events-auto absolute right-0 bottom-full mb-2 box-border max-h-[60dvh] w-[338px] max-w-[calc(100vw-20px)] overflow-y-auto rounded-[14px] border border-solid border-[#7dd3fc26] bg-[#12304ab3] px-[22px] py-4 text-[13px] leading-[1.6] backdrop-blur-md max-sm:px-4"
+                        id="layer-panel"
+                        aria-label="重ねるレイヤー"
+                        hidden
+                    >
+                        <div class="mb-3">
+                            <p class="mt-0 mb-1.5 text-[12px]" id="map-projection-label">投影</p>
+                            <segmented-control
+                                class="flex gap-1 rounded-full bg-[#ffffff14] p-0.5"
+                                id="map-projection"
+                                aria-labelledby="map-projection-label"
+                                disabled
+                            >
+                                <option value="vertical-perspective">球体</option>
+                                <option value="mercator">メルカトル</option>
+                            </segmented-control>
+                        </div>
+                        <!-- スマホ版では、不透明度のスライダーをここへ移す -->
+                        <div data-mobile-slot="display"></div>
+                        <!-- 高さの強調。開いたときに1倍から設定倍率まで伸ばす演出の間だけ、下に案内を出す。
+                             スマホ版では出さない -->
+                        <fieldset
+                            class="relative m-0 mb-4 min-w-0 border-0 p-0 disabled:opacity-50"
+                            id="height-controls"
+                            disabled
+                        >
+                            <legend class="sr-only">高さの強調</legend>
+                            <label
+                                class="flex items-center justify-between gap-2 text-[12px] leading-[18px]"
+                                id="height-title"
+                                for="exaggeration"
+                                >高さの強調
+                                <output
+                                    class="text-[#7dd3fc] tabular-nums"
+                                    id="exaggeration-value"
+                                    for="exaggeration"
+                                    >7倍</output
+                                ></label
+                            >
+                            <input
+                                class="fill-slider m-0 mt-2 block h-4 w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#7dd3fc] focus-visible:outline-solid data-intro:drop-shadow-[0_0_6px_#7dd3fc99]"
+                                id="exaggeration"
+                                type="range"
+                                min="1"
+                                max="10"
+                                step="0.1"
+                                value="7"
+                            />
+                            <p
+                                class="m-0 mt-1 text-[10px] text-[#7dd3fc] opacity-0 [transition:opacity_180ms_ease-in-out] data-[visible=true]:opacity-100 motion-reduce:transition-none"
+                                id="height-intro-hint"
+                            >
+                                スライダーで高さの強調を変えられます
+                            </p>
+                        </fieldset>
+                        <!-- 重ねるレイヤーの切り替えは、点灯・消灯するランプの見た目にする。
+                             中身はチェックボックスなので、キーボード操作や読み上げはそのまま -->
+                        <div>
+                            <label
+                                class="flex min-h-9 cursor-pointer items-center gap-2.5 text-[12px] text-[#cbd5e1] transition-colors duration-200 has-checked:text-[#f1f5f9]"
+                                for="gsmap-visible"
+                            >
+                                <input
+                                    class="m-0 size-3 shrink-0 cursor-pointer appearance-none rounded-full bg-[#334155] shadow-[inset_0_1px_2px_#000a] transition-[background-color,box-shadow] duration-200 checked:bg-[#7dd3fc] checked:shadow-[0_0_4px_#7dd3fc,0_0_10px_#38bdf8b3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7dd3fc] focus-visible:outline-solid disabled:cursor-default disabled:opacity-50"
+                                    id="gsmap-visible"
+                                    type="checkbox"
+                                    aria-controls="gsmap-options"
+                                    disabled
+                                />
+                                全球降水（GSMaP）
+                                <span
+                                    class="ml-auto text-[11px] whitespace-nowrap text-[#cbd5e1]"
+                                    id="gsmap-time"
+                                ></span>
+                            </label>
+                            <div id="gsmap-options" hidden>
+                                <div
+                                    id="gsmap-legend"
+                                    class="mt-2 text-[10px] text-[#cbd5e1]"
+                                    hidden
+                                >
+                                    <p class="my-1">GSMaP：降水強度（mm/h）</p>
+                                    <div
+                                        class="h-1.5 rounded bg-[linear-gradient(to_right,#3b82f6,#22d3ee,#4ade80,#facc45,#fa7317,#f04545)]"
+                                    ></div>
+                                    <div class="mt-1 flex justify-between">
+                                        <span>0</span><span>2</span><span>5</span><span>10</span
+                                        ><span>20</span><span>50+</span>
+                                    </div>
+                                    <p class="my-1">
+                                        DPRで指定した範囲は、全球降水には反映されません。
+                                    </p>
+                                </div>
+                            </div>
+                            <p
+                                class="mb-0 text-[11px] text-[#fca5a5] empty:hidden"
+                                id="gsmap-error"
+                                role="alert"
+                            ></p>
+                        </div>
+                        <div>
+                            <label
+                                class="flex min-h-9 cursor-pointer items-center gap-2.5 text-[12px] text-[#cbd5e1] transition-colors duration-200 has-checked:text-[#f1f5f9]"
+                                for="cloud-visible"
+                            >
+                                <input
+                                    class="m-0 size-3 shrink-0 cursor-pointer appearance-none rounded-full bg-[#334155] shadow-[inset_0_1px_2px_#000a] transition-[background-color,box-shadow] duration-200 checked:bg-[#7dd3fc] checked:shadow-[0_0_4px_#7dd3fc,0_0_10px_#38bdf8b3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7dd3fc] focus-visible:outline-solid disabled:cursor-default disabled:opacity-50"
+                                    id="cloud-visible"
+                                    type="checkbox"
+                                    checked
+                                    disabled
+                                />
+                                雲（MERGIR）
+                                <span
+                                    class="ml-auto text-[11px] whitespace-nowrap text-[#cbd5e1]"
+                                    id="cloud-time"
+                                ></span>
+                            </label>
+                            <p
+                                class="mb-0 text-[11px] text-[#fca5a5] empty:hidden"
+                                id="cloud-error"
+                                role="alert"
+                            ></p>
+                        </div>
+                        <!-- 雲頂の高さで雲を立体にする。雲頂の高さのデータがある事例だけ選べる -->
+                        <label
+                            class="flex min-h-9 cursor-pointer items-center gap-2.5 text-[12px] text-[#cbd5e1] transition-colors duration-200 has-checked:text-[#f1f5f9] has-disabled:cursor-default"
+                            for="cloud-relief-visible"
+                        >
+                            <input
+                                class="m-0 size-3 shrink-0 cursor-pointer appearance-none rounded-full bg-[#334155] shadow-[inset_0_1px_2px_#000a] transition-[background-color,box-shadow] duration-200 checked:bg-[#7dd3fc] checked:shadow-[0_0_4px_#7dd3fc,0_0_10px_#38bdf8b3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7dd3fc] focus-visible:outline-solid disabled:cursor-default disabled:opacity-50"
+                                id="cloud-relief-visible"
+                                type="checkbox"
+                                disabled
+                            />
+                            立体の雲（MERGIR）
+                        </label>
+                        <!-- 上空約1.5 kmの風を流れる線で重ねる。風のデータがある事例だけ選べる -->
+                        <div>
+                            <label
+                                class="flex min-h-9 cursor-pointer items-center gap-2.5 text-[12px] text-[#cbd5e1] transition-colors duration-200 has-checked:text-[#f1f5f9]"
+                                for="wind-visible"
+                            >
+                                <input
+                                    class="m-0 size-3 shrink-0 cursor-pointer appearance-none rounded-full bg-[#334155] shadow-[inset_0_1px_2px_#000a] transition-[background-color,box-shadow] duration-200 checked:bg-[#7dd3fc] checked:shadow-[0_0_4px_#7dd3fc,0_0_10px_#38bdf8b3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7dd3fc] focus-visible:outline-solid disabled:cursor-default disabled:opacity-50"
+                                    id="wind-visible"
+                                    type="checkbox"
+                                    disabled
+                                />
+                                風（ERA5）
+                                <span
+                                    class="ml-auto text-[11px] whitespace-nowrap text-[#cbd5e1]"
+                                    id="wind-time"
+                                ></span>
+                            </label>
+                            <p
+                                class="mb-0 text-[11px] text-[#fca5a5] empty:hidden"
+                                id="wind-error"
+                                role="alert"
+                            ></p>
+                        </div>
+                        <!-- 観測範囲の線は断面をつかむ部品も兼ねるので、隠すと断面の操作もできなくなる -->
+                        <label
+                            class="flex min-h-9 cursor-pointer items-center gap-2.5 text-[12px] text-[#cbd5e1] transition-colors duration-200 has-checked:text-[#f1f5f9]"
+                            for="guides-visible"
+                        >
+                            <input
+                                class="m-0 size-3 shrink-0 cursor-pointer appearance-none rounded-full bg-[#334155] shadow-[inset_0_1px_2px_#000a] transition-[background-color,box-shadow] duration-200 checked:bg-[#7dd3fc] checked:shadow-[0_0_4px_#7dd3fc,0_0_10px_#38bdf8b3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7dd3fc] focus-visible:outline-solid disabled:cursor-default disabled:opacity-50"
+                                id="guides-visible"
+                                type="checkbox"
+                                checked
+                            />
+                            観測範囲の線
+                        </label>
+                        <label
+                            class="flex min-h-9 cursor-pointer items-center gap-2.5 text-[12px] text-[#cbd5e1] transition-colors duration-200 has-checked:text-[#f1f5f9]"
+                            for="labels-visible"
+                        >
+                            <input
+                                class="m-0 size-3 shrink-0 cursor-pointer appearance-none rounded-full bg-[#334155] shadow-[inset_0_1px_2px_#000a] transition-[background-color,box-shadow] duration-200 checked:bg-[#7dd3fc] checked:shadow-[0_0_4px_#7dd3fc,0_0_10px_#38bdf8b3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7dd3fc] focus-visible:outline-solid disabled:cursor-default disabled:opacity-50"
+                                id="labels-visible"
+                                type="checkbox"
+                                checked
+                                disabled
+                            />
+                            地名ラベル
+                        </label>
+                        <label
+                            class="flex min-h-9 cursor-pointer items-center gap-2.5 text-[12px] text-[#cbd5e1] transition-colors duration-200 has-checked:text-[#f1f5f9]"
+                            for="lines-visible"
+                        >
+                            <input
+                                class="m-0 size-3 shrink-0 cursor-pointer appearance-none rounded-full bg-[#334155] shadow-[inset_0_1px_2px_#000a] transition-[background-color,box-shadow] duration-200 checked:bg-[#7dd3fc] checked:shadow-[0_0_4px_#7dd3fc,0_0_10px_#38bdf8b3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7dd3fc] focus-visible:outline-solid disabled:cursor-default disabled:opacity-50"
+                                id="lines-visible"
+                                type="checkbox"
+                                checked
+                                disabled
+                            />
+                            境界線・海岸線
+                        </label>
+                    </section>
+                    <button
+                        class="group pointer-events-auto relative grid size-11 cursor-pointer touch-manipulation place-items-center rounded-full border-0 bg-[#ffffff1f] bg-[image:repeating-linear-gradient(to_bottom,#0b172633_0_1px,transparent_1px_3px)] p-0 text-[#e2e8f0] backdrop-blur-md hover:bg-[#ffffff14] hover:text-[#7dd3fc] focus-visible:outline-2 focus-visible:-outline-offset-3 focus-visible:outline-[#7dd3fc] focus-visible:outline-solid aria-expanded:text-[#7dd3fc]"
+                        id="layer-toggle"
+                        type="button"
+                        aria-label="重ねるレイヤー"
+                        aria-controls="layer-panel"
+                        aria-expanded="false"
+                    >
+                        <svg
+                            class="size-[22px]"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M12 3 2.5 8 12 13l9.5-5L12 3Z" />
+                            <path d="m2.5 12.5 9.5 5 9.5-5" />
+                            <path d="m2.5 17 9.5 5 9.5-5" />
+                        </svg>
+                        <!-- ホバーかキーボードのフォーカスで、ボタンの左に名前を出す。読み上げにはaria-labelを使う -->
+                        <span
+                            class="pointer-events-none invisible absolute top-1/2 right-full mr-2 -translate-y-1/2 rounded-md bg-[#0a1725e6] px-2.5 py-1 text-[12px] leading-normal whitespace-nowrap text-[#e2e8f0] opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100 group-aria-expanded:hidden in-data-[layout=mobile]:hidden motion-reduce:transition-none"
+                            aria-hidden="true"
+                            >レイヤー</span
+                        >
+                    </button>
+                    <!-- アプリと観測データの説明を開くボタン。レイヤーアイコンと同じ形で、その下に並べる。
+                         スマホ版では mobile-layout.ts がレイヤーアイコンの右へ移す -->
+                    <button
+                        class="group pointer-events-auto relative grid size-11 cursor-pointer touch-manipulation place-items-center rounded-full border-0 bg-[#ffffff1f] bg-[image:repeating-linear-gradient(to_bottom,#0b172633_0_1px,transparent_1px_3px)] p-0 text-[#e2e8f0] backdrop-blur-md hover:bg-[#ffffff14] hover:text-[#7dd3fc] focus-visible:outline-2 focus-visible:-outline-offset-3 focus-visible:outline-[#7dd3fc] focus-visible:outline-solid"
+                        id="about-open"
+                        type="button"
+                        aria-haspopup="dialog"
+                        aria-controls="about-dialog"
+                        aria-label="このアプリについて"
+                    >
+                        <svg
+                            class="size-5"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 16v-4" />
+                            <path d="M12 8h.01" />
+                        </svg>
+                        <!-- ホバーかキーボードのフォーカスで、ボタンの左に名前を出す。読み上げにはaria-labelを使う -->
+                        <span
+                            class="pointer-events-none invisible absolute top-1/2 right-full mr-2 -translate-y-1/2 rounded-md bg-[#0a1725e6] px-2.5 py-1 text-[12px] leading-normal whitespace-nowrap text-[#e2e8f0] opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100 in-data-[layout=mobile]:hidden motion-reduce:transition-none"
+                            aria-hidden="true"
+                            >情報</span
+                        >
+                    </button>
+                </div>
+            </div>
+            <!-- スマホ版の観測事例。画面の上端に今の事例のカードを出し、押すと一覧を開く -->
+            <div
+                class="pointer-events-none absolute inset-x-0 top-[max(8px,env(safe-area-inset-top))] z-20"
+                data-mobile-slot="scenes"
+            ></div>
+            <!-- スマホ版の操作部品。画面幅が640px未満のときだけ表示し、背景の板なしで地図の下側に重ねる。
+                 PC版の部品を mobile-layout.ts が data-mobile-slot の中へ移す -->
+            <div
+                class="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col pb-[env(safe-area-inset-bottom)] text-[13px]"
+                id="mobile-dock"
+            >
+                <!-- 左にコンパス、右にレイヤーと情報のボタン。レイヤーのパネルはボタンの上に開く -->
+                <div class="flex items-end justify-between px-3 pb-2">
+                    <div data-mobile-slot="compass" data-flight-sink></div>
+                    <div
+                        class="relative flex gap-2"
+                        data-mobile-slot="layers"
+                        data-flight-sink
+                    ></div>
+                </div>
+                <div class="flex h-5 items-center px-3" data-mobile-slot="time"></div>
+                <!-- DPRの凡例と変数の切り替え -->
+                <div
+                    class="pointer-events-auto px-3"
+                    data-mobile-slot="legend"
+                    data-flight-sink
+                ></div>
+                <div class="pointer-events-auto" data-mobile-slot="attribution"></div>
+            </div>
+            <p
+                class="absolute top-1/2 left-1/2 m-0 w-max max-w-[calc(100%_-_3rem)] -translate-x-1/2 -translate-y-1/2 rounded-lg bg-[#18212de6] px-6 py-4 text-center"
+                id="status"
+                role="alert"
+                hidden
+            ></p>
+            <dialog
+                class="box-border max-h-[min(88dvh,860px)] w-[min(760px,calc(100%_-_32px))] overflow-y-auto rounded-[14px] border border-solid border-[#7dd3fc26] bg-[#12304acc] p-6 text-[13px] leading-[1.7] text-[#cbd5e1] shadow-[0_12px_40px_#0006] backdrop-blur-md backdrop:bg-[#020617b3] max-sm:p-4"
+                id="about-dialog"
+                aria-labelledby="about-title"
+            >
+                <div class="flex items-center justify-between gap-4">
+                    <h2 class="m-0 text-[15px] font-semibold text-[#f1f5f9]" id="about-title">
+                        このアプリについて
+                    </h2>
+                    <form method="dialog" class="m-0">
+                        <button
+                            class="grid size-8 cursor-pointer place-items-center rounded-md border-0 bg-transparent p-0 text-[20px] leading-none text-[#cbd5e1] hover:bg-[#ffffff14] focus-visible:outline-2 focus-visible:outline-[#7dd3fc]"
+                            aria-label="閉じる"
+                        >
+                            ×
+                        </button>
+                    </form>
+                </div>
+                <p class="mt-3 mb-0">
+                    GPM（全球降水観測計画）はNASAとJAXAが中心となって進める、雨や雪を宇宙から観測するミッションです。
+                    このアプリでは、GPM主衛星の二周波降水レーダ（DPR）が捉えた降水を立体で表示します。色分けは、降水強度・降水タイプ・雨と雪の3種類です。あわせて、衛星全球降水マップ（GSMaP）の降水分布、赤外の雲画像、上空の風も表示できます。
+                </p>
+                <!-- ソースコードのリポジトリ -->
+                <p class="mt-3 mb-0">
+                    <a
+                        class="inline-flex items-center gap-2 text-[#7dd3fc] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-[#7dd3fc]"
+                        href="https://github.com/satoshi7190/gpm-dpr-3d"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <svg
+                            class="size-4 shrink-0 fill-current"
+                            viewBox="0 0 16 16"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"
+                            />
+                        </svg>
+                        ソースコード（GitHub）
+                    </a>
+                </p>
+                <p class="mt-3 mb-0">
+                    表示するのは過去の観測データです。降水強度の単位はmm/hで、その瞬間の降水の強さを1時間あたりに換算した値です。一定時間に積算した雨量とは異なります。
+                    DPRの観測範囲は衛星が通過した帯状の領域で、地点ごとに観測時刻が異なります。
+                </p>
+                <!-- 検索でも見つかるよう文章で載せる。observation-scenes.ts の事例を変えたらここも直す -->
+                <h3 class="mt-5 mb-1.5 text-[13px] font-semibold text-[#f1f5f9]">
+                    収録している観測事例
+                </h3>
+                <p class="mt-0 mb-1.5">日付はすべて日本時間です。</p>
+                <ul class="m-0 list-disc space-y-1 pl-5 marker:text-[#475569]">
+                    <li>
+                        梅雨前線・静岡：2023年6月2日。台風2号が梅雨前線を刺激し、静岡県で線状降水帯が続いた日に、衛星が富士山の真上を通ったときの観測です。
+                    </li>
+                    <li>
+                        台風11号・先島諸島：2022年9月4日。先島諸島付近の台風11号ヒンナムノーの目と、それを囲む降水を捉えた観測です。
+                    </li>
+                    <li>
+                        ハリケーン・ルイジアナ：2021年8月30日。ルイジアナ州への上陸直前に、ハリケーン・アイダの目と、それを囲む降水を捉えた観測です。
+                    </li>
+                    <li>7月豪雨・九州：2020年7月5日。梅雨前線に伴う降水帯の観測です。</li>
+                    <li>
+                        雷雨・アメリカ中南部：2018年2月25日。オクラホマ州東部からアーカンソー州西部で、雲頂が高さ12
+                        kmを超える雷雨の列を捉えた観測です。
+                    </li>
+                    <li>
+                        冬の嵐・アメリカ北東部：2016年1月23日。ニュージャージー州の沖合で、陸側の雪と沖合の雨の境目を捉えた観測です。
+                    </li>
+                    <li>
+                        筋状の雪雲・日本海：2014年12月2日。冬型の気圧配置で、日本海の上に筋状に並んだ雪雲を捉えた観測です。
+                    </li>
+                </ul>
+                <!-- 表示のしかたで誤解されやすい点。読み込み画面の注意書きの詳しい版 -->
+                <h3 class="mt-5 mb-1.5 text-[13px] font-semibold text-[#f1f5f9]">
+                    表示についての注意
+                </h3>
+                <ul class="m-0 list-disc space-y-1 pl-5 marker:text-[#475569]">
+                    <li>
+                        過去の観測データを、見やすく加工して表示しています。解析や引用には、配布元の元データを使ってください。
+                    </li>
+                    <li>
+                        高さは、初期状態で実際の7倍に強調しています。実際の降水は、水平の広がりに比べてずっと薄い層です。倍率は「高さの強調」で1〜10倍の間で変えられます。
+                    </li>
+                    <li>
+                        3Dの降水は、DPRの観測点を立体の格子にまとめ直し、間をなめらかにつないで描画したものです。観測点の一つ一つをそのまま描画しているわけではありません。
+                    </li>
+                    <li>
+                        雨と雪、降水タイプは、DPRの観測からアルゴリズムで判定した区分です。地上の観測で検証したものではありません。
+                    </li>
+                    <li>
+                        立体の雲は、赤外の輝度温度から雲頂の高さを見積もったものです。寒い季節の事例では高めに出ます。
+                    </li>
+                    <li>
+                        GSMaPは1時間の平均、雲画像と風はDPRの通過に近い時刻のものです。DPRの観測と時刻が少しずれます。
+                    </li>
+                    <li>
+                        風は観測値そのものではなく、観測と数値モデルを組み合わせて計算した値です。線は、その時刻の風が変わらずに吹き続けるとみなして流しています。
+                    </li>
+                </ul>
+                <!-- 使用したデータ。詳しい元ファイル名などは DATA_SOURCES.md にある -->
+                <h3 class="mt-5 mb-1.5 text-[13px] font-semibold text-[#f1f5f9]">
+                    GPM DPR：降水の立体構造
+                </h3>
+                <img
+                    class="mx-auto mb-2 block h-auto w-full max-w-[405px] rounded-md bg-[#0b1622]"
+                    src="./images/about/dpr-kyushu-20200705.webp"
+                    width="405"
+                    height="400"
+                    loading="lazy"
+                    decoding="async"
+                    alt="2020年7月5日03:39 UTCの九州付近の、DPRの地表付近の降水強度を表示した図。観測帯は帯状で、九州の西の海上に強い降水がある"
+                />
+                <ul class="m-0 list-disc space-y-1 pl-5 marker:text-[#475569]">
+                    <li>
+                        <a
+                            class="text-[#7dd3fc] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-[#7dd3fc]"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href="https://gportal.jaxa.jp/"
+                            >JAXA G-Portal</a
+                        >で配布されている、DPR Level 2標準プロダクトの07A
+                    </li>
+                    <li>降水強度は <code>precipRate</code> を使っています</li>
+                    <li>
+                        雨と雪は <code>phase</code>、降水タイプは
+                        <code>typePrecip</code> から、格子ごとの割合を求めて色分けしています
+                    </li>
+                    <li>
+                        観測点を立体の格子にまとめ直して表示しています。変数の定義は<a
+                            class="text-[#7dd3fc] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-[#7dd3fc]"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href="https://gpm.nasa.gov/sites/default/files/2022-06/ATBD_DPR_V07A.pdf"
+                            >DPR V07A ATBD</a
+                        >を参照してください
+                    </li>
+                </ul>
+                <h3 class="mt-5 mb-1.5 text-[13px] font-semibold text-[#f1f5f9]">
+                    GSMaP：地表の全球降水分布
+                </h3>
+                <img
+                    class="mb-2 block h-auto w-full rounded-md bg-[#0b1622]"
+                    src="./images/about/global-gsmap-20200705.webp"
+                    width="1195"
+                    height="719"
+                    loading="lazy"
+                    decoding="async"
+                    alt="2020年7月5日03時台UTCの、GSMaPの1時間降水強度を全球に表示した図。灰色は欠損で、高緯度に多い"
+                />
+                <ul class="m-0 list-disc space-y-1 pl-5 marker:text-[#475569]">
+                    <li>
+                        <a
+                            class="text-[#7dd3fc] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-[#7dd3fc]"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href="https://earth.jaxa.jp/ja/data/products/precipitation/index.html"
+                            >JAXA</a
+                        >の衛星全球降水マップ、標準版05A。G-Portalから取得
+                    </li>
+                    <li>
+                        雨量計で補正する前の1時間平均の降水強度です。DPRが通過した時刻を含む1時間分を表示します
+                    </li>
+                </ul>
+                <h3 class="mt-5 mb-1.5 text-[13px] font-semibold text-[#f1f5f9]">赤外雲画像</h3>
+                <img
+                    class="mb-2 block h-auto w-full rounded-md bg-[#0b1622]"
+                    src="./images/about/global-mergir-20200705.webp"
+                    width="1195"
+                    height="719"
+                    loading="lazy"
+                    decoding="async"
+                    alt="2020年7月5日03:30 UTCの、赤外輝度温度を全球に表示した図。観測範囲は南緯60度から北緯60度まで"
+                />
+                <ul class="m-0 list-disc space-y-1 pl-5 marker:text-[#475569]">
+                    <li>
+                        NOAA/NCEP/CPCが作成し、NASA GES DISCが配布する<a
+                            class="text-[#7dd3fc] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-[#7dd3fc]"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href="https://gpm.nasa.gov/data/directory/ncepcpc-level-3-merged-infrared-brightness-temperatures-0"
+                            >GPM_MERGIR</a
+                        >。約4 km格子、30分間隔、南緯60度〜北緯60度
+                    </li>
+                    <li>DPRの通過にもっとも近い時刻の画像を1枚だけ表示します</li>
+                    <li>
+                        赤外輝度温度の低いところほど白くした表示用の配色で、雲の量や雲頂の高さを測ったものではありません
+                    </li>
+                    <li>
+                        立体の雲は、輝度温度と緯度ごとの地表の温度の差から雲頂の高さを見積もったものです
+                    </li>
+                </ul>
+                <h3 class="mt-5 mb-1.5 text-[13px] font-semibold text-[#f1f5f9]">ERA5：上空の風</h3>
+                <ul class="m-0 list-disc space-y-1 pl-5 marker:text-[#475569]">
+                    <li>
+                        Copernicus Climate Change Serviceが作成した再解析データ<a
+                            class="text-[#7dd3fc] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-[#7dd3fc]"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-pressure-levels"
+                            >ERA5</a
+                        >。約25 km格子、1時間間隔。Google Cloudで公開されている<a
+                            class="text-[#7dd3fc] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-[#7dd3fc]"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href="https://github.com/google-research/arco-era5"
+                            >ARCO-ERA5</a
+                        >から取得し、加工しています
+                    </li>
+                    <li>
+                        高さは850 hPaで、上空約1.5
+                        kmの風です。DPRの通過にもっとも近い正時のデータを使っています
+                    </li>
+                    <li>風が強いところほど、線が長く、速く流れます</li>
+                    <li>
+                        格子が粗いため、台風の中心付近などの強い風は、実際より弱めに出ることがあります
+                    </li>
+                    <li>
+                        標高が約1.5
+                        kmを超える山地では、この高さが地面の下になります。そこに出る線は計算で補われた値で、実際の風ではありません
+                    </li>
+                </ul>
+                <h3 class="mt-5 mb-1.5 text-[13px] font-semibold text-[#f1f5f9]">観測事例</h3>
+                <p class="mt-0 mb-2 text-[12px] text-[#94a3b8]">
+                    時刻はすべてUTCです。DPRの通過は、表示の中心を観測した時刻です。
+                </p>
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse text-[12px]">
+                        <thead>
+                            <tr>
+                                <th
+                                    class="border-b border-[#ffffff1a] py-1.5 pr-3 text-left font-normal whitespace-nowrap text-[#94a3b8]"
+                                >
+                                    事例
+                                </th>
+                                <th
+                                    class="border-b border-[#ffffff1a] py-1.5 pr-3 text-left font-normal whitespace-nowrap text-[#94a3b8]"
+                                >
+                                    DPRの通過
+                                </th>
+                                <th
+                                    class="border-b border-[#ffffff1a] py-1.5 pr-3 text-left font-normal whitespace-nowrap text-[#94a3b8]"
+                                >
+                                    GSMaP
+                                </th>
+                                <th
+                                    class="border-b border-[#ffffff1a] py-1.5 pr-3 text-left font-normal whitespace-nowrap text-[#94a3b8]"
+                                >
+                                    雲画像
+                                </th>
+                                <th
+                                    class="border-b border-[#ffffff1a] py-1.5 pr-3 text-left font-normal whitespace-nowrap text-[#94a3b8]"
+                                >
+                                    風
+                                </th>
+                                <th
+                                    class="border-b border-[#ffffff1a] py-1.5 pr-3 text-left font-normal whitespace-nowrap text-[#94a3b8]"
+                                >
+                                    紹介
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top">
+                                    梅雨前線・静岡
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    2023-06-02 04:27
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    04時台
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    04:30
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    04:00
+                                </td>
+                                <td class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top"></td>
+                            </tr>
+                            <tr>
+                                <td class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top">
+                                    台風11号・先島諸島
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    2022-09-03 22:45
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    22時台
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    22:30
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    23:00
+                                </td>
+                                <td class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top">
+                                    <a
+                                        class="text-[#7dd3fc] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-[#7dd3fc]"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        href="https://earth.jaxa.jp/ja/earthview/2022/10/21/7342/index.html"
+                                        >JAXA</a
+                                    >
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top">
+                                    ハリケーン・ルイジアナ
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    2021-08-29 15:13
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    15時台
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    15:00
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    15:00
+                                </td>
+                                <td class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top">
+                                    <a
+                                        class="text-[#7dd3fc] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-[#7dd3fc]"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        href="https://svs.gsfc.nasa.gov/4933"
+                                        >NASA</a
+                                    >
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top">
+                                    7月豪雨・九州
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    2020-07-05 03:40
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    03時台
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    03:30
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    04:00
+                                </td>
+                                <td class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top">
+                                    <a
+                                        class="text-[#7dd3fc] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-[#7dd3fc]"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        href="https://earth.jaxa.jp/ja/earthview/2020/07/07/2958/"
+                                        >JAXA</a
+                                    >
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top">
+                                    雷雨・アメリカ中南部
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    2018-02-24 16:10
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    16時台
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    16:00
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    16:00
+                                </td>
+                                <td class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top">
+                                    <a
+                                        class="text-[#7dd3fc] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-[#7dd3fc]"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        href="https://gpm.nasa.gov/extreme-weather/severe-midwest-storms-probed-gpm-satellite"
+                                        >NASA</a
+                                    >
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top">
+                                    冬の嵐・アメリカ北東部
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    2016-01-23 12:38
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    12時台
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    12:30
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    13:00
+                                </td>
+                                <td class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top">
+                                    <a
+                                        class="text-[#7dd3fc] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-[#7dd3fc]"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        href="https://gpm.nasa.gov/applications/weather/storm-brings-heavy-precip-northeast"
+                                        >NASA</a
+                                    >
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top">
+                                    筋状の雪雲・日本海
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    2014-12-02 09:55
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    09時台
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    09:30
+                                </td>
+                                <td
+                                    class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top whitespace-nowrap tabular-nums"
+                                >
+                                    10:00
+                                </td>
+                                <td class="border-b border-[#ffffff0f] py-1.5 pr-3 align-top">
+                                    <a
+                                        class="text-[#7dd3fc] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-[#7dd3fc]"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        href="https://www.eorc.jaxa.jp/GPM/materials.html"
+                                        >JAXA</a
+                                    >
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <h3 class="mt-5 mb-1.5 text-[13px] font-semibold text-[#f1f5f9]">背景地図</h3>
+                <p class="m-0">
+                    背景画像はUSGS
+                    ImageryOnly、地名と行政界はOpenStreetMapとOpenMapTiles、海岸線はNatural
+                    Earthです。各事例の観測時刻に合わせたものではありません。
+                </p>
+            </dialog>
+            <!-- 事例を切り替えて地球全体まで引いている間だけ、画面の中央に出す観測日時と事例名。
+                 前の事例の日時から次の事例の日時へ数字を回す。文字は main.ts が書き換える -->
+            <div
+                class="pointer-events-none absolute inset-0 z-5 grid place-items-center opacity-0 transition-opacity duration-500 ease-out data-[visible=true]:opacity-100 motion-reduce:hidden"
+                id="flight-time"
+                aria-hidden="true"
+            >
+                <!-- 読み込み画面と雰囲気をそろえ、文字の上に細い走査線を重ねる -->
+                <div
+                    class="relative flex flex-col items-center gap-2 text-center before:pointer-events-none before:absolute before:-inset-2 before:bg-[repeating-linear-gradient(to_bottom,#0206172e_0_1px,transparent_1px_3px)] before:content-['']"
+                >
+                    <p
+                        class="m-0 text-[clamp(26px,4.4vw,44px)] leading-none font-light tracking-[0.06em] whitespace-pre text-[#e0f2fe] tabular-nums [text-shadow:0_0_14px_#38bdf880,0_0_2px_#7dd3fc]"
+                        id="flight-time-date"
+                    ></p>
+                    <!-- 日時と事例名を分ける細い光る線 -->
+                    <span
+                        class="block h-px w-[min(60vw,320px)] bg-[linear-gradient(to_right,transparent,#7dd3fc,transparent)] shadow-[0_0_8px_#38bdf8]"
+                    ></span>
+                    <p
+                        class="m-0 text-[clamp(12px,1.5vw,15px)] leading-normal tracking-[0.12em] text-[#bae6fd] [text-shadow:0_0_10px_#38bdf866]"
+                        id="flight-time-label"
+                    ></p>
+                    <!-- 次の事例の用意を待っている間だけ出す。見た目は style.css にある -->
+                    <span data-flight-dots><i></i><i></i><i></i></span>
+                </div>
+            </div>
+            <!-- DPRの観測期間。右下の出典と下端をそろえて、画面の左下に置く -->
+            <!-- 出典より大きくして読みやすくする。文字の上でも地図を操作できるよう、クリックは地図へ通す -->
+            <p
+                class="pointer-events-none absolute bottom-[max(0px,env(safe-area-inset-bottom))] left-[max(0px,env(safe-area-inset-left))] m-0 px-2 py-1 text-[13px] leading-[1.5] whitespace-nowrap text-[#94a3b8] tabular-nums empty:hidden"
+                id="observation"
+                data-flight-fade
+            ></p>
+            <footer
+                id="attribution"
+                class="absolute right-[max(0px,env(safe-area-inset-right))] bottom-[max(0px,env(safe-area-inset-bottom))] max-w-[calc(100%_-_16px)] bg-[#101c2bd9]/70 px-2 py-1 text-right text-[10px] leading-[1.5] text-[#cbd5e1] [&_a]:text-inherit [&_a]:no-underline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-[#7dd3fc] [&_a:hover]:underline"
+                aria-label="地図と観測データの出典"
+            >
+                <!-- スマホ版では、この中の文字を横に流す。流し方は style.css にある -->
+                <span data-attribution-view
+                    ><span data-attribution-track
+                        ><span data-attribution-text>
+                            <a
+                                href="https://www.usgs.gov/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                >USGS</a
+                            >
+                            ·
+                            <a
+                                href="https://www.openstreetmap.org/copyright"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                >© OpenStreetMap contributors</a
+                            >
+                            ·
+                            <a
+                                href="https://openmaptiles.org/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                >OpenMapTiles</a
+                            >
+                            ·
+                            <a
+                                href="https://www.naturalearthdata.com/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                >Natural Earth</a
+                            >
+                            ·
+                            <a
+                                href="https://www.eorc.jaxa.jp/GPM/index_j.html"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                >GPM / NASA・JAXA</a
+                            >
+                            ·
+                            <a
+                                href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-pressure-levels"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                >ERA5 / Copernicus Climate Change Service</a
+                            >
+                            ·
+                            <a
+                                href="https://earth.jaxa.jp/ja/data/products/precipitation/index.html"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                >GSMaP / JAXA</a
+                            >
+                            ·
+                            <a
+                                href="https://gpm.nasa.gov/data/directory/ncepcpc-level-3-merged-infrared-brightness-temperatures-0"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                >NOAA/NCEP/CPC · NASA GES DISC</a
+                            ></span
+                        ></span
+                    ></span
+                >
+            </footer>
+        </main>
+        <noscript>地図の表示にはJavaScriptを有効にしてください。</noscript>
+    </body>
+</html>

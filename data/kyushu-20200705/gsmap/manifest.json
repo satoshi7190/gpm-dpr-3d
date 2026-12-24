@@ -1,0 +1,28 @@
+{
+    "version": 2,
+    "variable": "Grid/hourlyPrecipRate",
+    "units": "mm/h",
+    "tileSize": 256,
+    "maxzoom": 4,
+    "encoding": "centi-mm-plus-one",
+    "frames": [
+        {
+            "id": "2020070503",
+            "source": "GPMMRG_MAP_2007050300_H_L3S_MCH_05A.h5",
+            "start": "2020-07-05T03:00:00.000Z",
+            "end": "2020-07-05T03:59:59.999Z",
+            "max": 117.31948852539062,
+            "archive": "2020070503.pmtiles",
+            "revision": "webp-v1"
+        },
+        {
+            "id": "2020070504",
+            "source": "GPMMRG_MAP_2007050400_H_L3S_MCH_05A.h5",
+            "start": "2020-07-05T04:00:00.000Z",
+            "end": "2020-07-05T04:59:59.999Z",
+            "max": 134.7670135498047,
+            "archive": "2020070504.pmtiles",
+            "revision": "webp-v1"
+        }
+    ]
+}

@@ -1,0 +1,90 @@
+{
+    "version": 2,
+    "variable": "Tb",
+    "encoding": "white-alpha",
+    "alphaStops": [
+        [
+            230.0,
+            1.0
+        ],
+        [
+            260.0,
+            0.55
+        ],
+        [
+            280.0,
+            0.18
+        ],
+        [
+            290.0,
+            0.0
+        ]
+    ],
+    "alphaLevels": 64,
+    "edgeFadeDegrees": 10.0,
+    "tileSize": 256,
+    "maxzoom": 5,
+    "bounds": [
+        -180,
+        -60,
+        180,
+        60
+    ],
+    "frames": [
+        {
+            "id": "201601231100",
+            "time": "2016-01-23T11:00:00Z",
+            "source": "merg_2016012311_4km-pixel.nc4",
+            "archive": "201601231100.pmtiles",
+            "min": 164.0,
+            "max": 329.0,
+            "revision": "white-alpha-webp-v1-fade10",
+            "filledPixels": 315262,
+            "missingPixelsBefore": 4072527
+        },
+        {
+            "id": "201601231130",
+            "time": "2016-01-23T11:30:00Z",
+            "source": "merg_2016012311_4km-pixel.nc4",
+            "archive": "201601231130.pmtiles",
+            "min": 164.0,
+            "max": 329.0,
+            "revision": "white-alpha-webp-v1-fade10",
+            "filledPixels": 304662,
+            "missingPixelsBefore": 4443432
+        },
+        {
+            "id": "201601231200",
+            "time": "2016-01-23T12:00:00Z",
+            "source": "merg_2016012312_4km-pixel.nc4",
+            "archive": "201601231200.pmtiles",
+            "min": 183.0,
+            "max": 329.0,
+            "revision": "white-alpha-webp-v1-fade10",
+            "filledPixels": 311505,
+            "missingPixelsBefore": 692809
+        },
+        {
+            "id": "201601231230",
+            "time": "2016-01-23T12:30:00Z",
+            "source": "merg_2016012312_4km-pixel.nc4",
+            "archive": "201601231230.pmtiles",
+            "min": 165.0,
+            "max": 329.0,
+            "revision": "white-alpha-webp-v1-fade10",
+            "filledPixels": 309027,
+            "missingPixelsBefore": 2961784
+        }
+    ],
+    "interpolation": {
+        "method": "inverse-distance-squared from original valid neighbours",
+        "maxGapPixels": 9,
+        "connectivity": 8,
+        "maxDistanceKm": 8.0,
+        "searchRadiusPixels": 2,
+        "support": "at least four neighbours, with support left, right, above and below",
+        "edges": "preserved; no wrap or extrapolation",
+        "passes": 1,
+        "grid": "original latitude-longitude grid before reprojection"
+    }
+}

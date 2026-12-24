@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "source": "GPMCOR_KUR_2604100345_0518_068734_L2S_DU2_08A.nc",
+  "variable": "FS/SLV/precipRate",
+  "units": "mm/h",
+  "data": "precipitation.f32",
+  "dtype": "float32-le",
+  "order": "x-fastest",
+  "noData": -1,
+  "dimensions": [
+    64,
+    64,
+    32
+  ],
+  "bounds": {
+    "west": 81.50000000000001,
+    "south": 0.0,
+    "east": 84.70000000000002,
+    "north": 3.2,
+    "minHeight": 0,
+    "maxHeight": 16000
+  },
+  "resolution": {
+    "longitude": 0.05,
+    "latitude": 0.05,
+    "height": 500
+  },
+  "center": [
+    83.14656066894531,
+    1.6346261501312256
+  ],
+  "time": {
+    "start": "2026-04-10T04:54:33Z",
+    "end": "2026-04-10T04:55:40Z"
+  },
+  "aggregation": "mean of valid samples within each cell; no interpolation",
+  "positioning": "FS/Longitude and FS/Latitude shared by all height bins of each ray",
+  "observedCells": 95840,
+  "rainCells": 11130,
+  "min": 0.0,
+  "max": 68.66749572753906
+}

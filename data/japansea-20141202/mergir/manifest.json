@@ -1,0 +1,68 @@
+{
+    "version": 2,
+    "variable": "Tb",
+    "encoding": "white-alpha",
+    "alphaStops": [
+        [
+            230.0,
+            1.0
+        ],
+        [
+            260.0,
+            0.55
+        ],
+        [
+            280.0,
+            0.18
+        ],
+        [
+            290.0,
+            0.0
+        ]
+    ],
+    "alphaLevels": 64,
+    "edgeFadeDegrees": 10.0,
+    "tileSize": 256,
+    "maxzoom": 5,
+    "bounds": [
+        -180,
+        -60,
+        180,
+        60
+    ],
+    "frames": [
+        {
+            "id": "201412020900",
+            "time": "2014-12-02T09:00:00Z",
+            "source": "merg_2014120209_4km-pixel.nc4",
+            "archive": "201412020900.pmtiles",
+            "min": 182.0,
+            "max": 324.0,
+            "revision": "white-alpha-webp-v1-fade10",
+            "filledPixels": 271505,
+            "missingPixelsBefore": 1988118
+        },
+        {
+            "id": "201412020930",
+            "time": "2014-12-02T09:30:00Z",
+            "source": "merg_2014120209_4km-pixel.nc4",
+            "archive": "201412020930.pmtiles",
+            "min": 182.0,
+            "max": 329.0,
+            "revision": "white-alpha-webp-v1-fade10",
+            "filledPixels": 249792,
+            "missingPixelsBefore": 1520380
+        }
+    ],
+    "interpolation": {
+        "method": "inverse-distance-squared from original valid neighbours",
+        "maxGapPixels": 9,
+        "connectivity": 8,
+        "maxDistanceKm": 8.0,
+        "searchRadiusPixels": 2,
+        "support": "at least four neighbours, with support left, right, above and below",
+        "edges": "preserved; no wrap or extrapolation",
+        "passes": 1,
+        "grid": "original latitude-longitude grid before reprojection"
+    }
+}
