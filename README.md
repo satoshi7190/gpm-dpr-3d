@@ -61,3 +61,9 @@ uv run python -m unittest discover -s tests -t .
 
 - [JAXA GPM DPR L2 プロダクトフォーマット](https://www.eorc.jaxa.jp/GPM/doc/product/format/en/03.GPM_DPR_L2_L3_Product_Format_Documentation_E.pdf)
 - [JAXA DPR L2 ATBD](https://www.eorc.jaxa.jp/GPM/doc/algorithm/ATBD_DPR_L2.pdf)
+
+## ライセンス
+
+ソースコードは [MIT License](LICENSE) で公開しています。
+
+`app/public/data/` の観測データと地図データ、`app/public/fonts/` のフォントは対象外です。それぞれの提供元の利用条件に従ってください。データの提供元は [DATA_SOURCES.md](DATA_SOURCES.md) にまとめています。

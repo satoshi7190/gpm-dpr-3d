@@ -43,14 +43,11 @@ pnpm deploy:pages
 
 公開先のURLは、`package.json` の `deploy:pages` に `SITE_URL` として書いてあります。OGP画像のURLとcanonical URLに使うので、公開先を変えるときはここを直します。
 
-## 確認と整形
+## 整形
 
 ```sh
-pnpm check:lod
-pnpm check:height-intro
-pnpm check:orbit-replacement
-pnpm check:observation-scenes
-pnpm format:check
+pnpm format        # 整形する
+pnpm format:check  # 整形されているか確認する
 ```
 
 ## 観測事例の追加
